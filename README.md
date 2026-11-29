@@ -62,22 +62,19 @@ Implemented:
 
 - Bot mode
 - Local multiplayer
-- Online private rooms
+- Online private rooms, joined by code or by invite link (`/online/join/CODE`)
 - Authoritative realtime game server
 - Reconnect and leave handling
 - Auth and leaderboard
 - Match persistence and statistics
-- Public matchmaking
+- Public ranked matchmaking: the allowed rating gap widens while you wait, and after 45 seconds any opponent will do
 
 Planned next:
 
-Link based private rooms
-Improvements for matchmaking
-Getting audience from Reddit
-Polishing the repository
-Sentry connection
-Mobile redesign
-Web redesign
+- Getting audience from Reddit
+- Sentry connection
+- Mobile redesign
+- Web redesign
 
 ## Local Development
 
@@ -172,6 +169,20 @@ npm run prisma:generate
 npm run prisma:studio
 ```
 
+### End-to-end tests
+
+The Playwright tests start the Next.js app themselves and sign players in through a test-only login
+(`/test-auth`, enabled only for these runs). The online tests write users and rooms to the database, so point them
+at a throwaway local database, never at production:
+
+```bash
+docker run -d --name dice-e2e-pg -e POSTGRES_PASSWORD=e2e -e POSTGRES_DB=dice -p 55432:5432 postgres:16-alpine
+export DATABASE_URL="postgresql://postgres:e2e@127.0.0.1:55432/dice"
+npx prisma db push
+NEXTAUTH_URL=http://127.0.0.1:3107 AUTH_URL=http://127.0.0.1:3107 AUTH_TRUST_HOST=1 PLAYWRIGHT_PORT=3107 \
+  npm run e2e -- --trace off
+```
+
 ## Production Deploy
 
 The app is split into two deploy targets:
@@ -188,7 +199,12 @@ Vercel Functions are not suitable as a WebSocket server, so the Socket.IO server
 - Web app: `Vercel`
 - Realtime server: `Render Web Service (Free)`
 
-`Render Free` is fine for hobby usage and testing, but it can spin down after inactivity.
+`Render Free` is fine for hobby usage and testing, but it spins down after inactivity: the first online game after a
+quiet period waits about 30 seconds while the server wakes up.
+
+The live realtime service is named `cult-of-the-lamb-realtime` on Render, but its URL is
+`https://cult-of-the-lamb-dice-game.onrender.com` (check `/health`). Render sets the URL when the service is first
+created, so it does not follow later renames.
 
 ## Deploy the Web App on Vercel
 
@@ -207,7 +223,7 @@ Important:
 
 - `REALTIME_INTERNAL_SECRET` must exactly match the value on Render
 - `REALTIME_JWT_SECRET` must exactly match the value on Render
-- `NEXT_PUBLIC_REALTIME_URL` should be the Render HTTPS URL, for example `https://cult-of-the-lamb-realtime.onrender.com`
+- `NEXT_PUBLIC_REALTIME_URL` should be the Render HTTPS URL shown on the service page (today `https://cult-of-the-lamb-dice-game.onrender.com`)
 
 ## Deploy the Realtime Server on Render
 
@@ -249,6 +265,7 @@ Notes:
 - `npm run realtime:dev` - start the realtime server locally
 - `npm run realtime:start` - start the realtime server in production mode
 - `npm run test` - run tests
+- `npm run e2e` - run Playwright end-to-end tests (see "End-to-end tests")
 - `npm run lint` - run ESLint
 - `npm run build` - generate Prisma client and build the Next.js app
 
