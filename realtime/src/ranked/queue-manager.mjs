@@ -1,11 +1,14 @@
+// The allowed rating gap grows with the wait. After 45 seconds any opponent will do, so two players who are the
+// only ones searching always end up playing each other.
 export const RANKED_QUEUE_MMR_WINDOWS = [
   { maxWaitMs: 10_000, allowedGap: 100 },
   { maxWaitMs: 20_000, allowedGap: 200 },
-  { maxWaitMs: Number.POSITIVE_INFINITY, allowedGap: 300 },
+  { maxWaitMs: 45_000, allowedGap: 300 },
+  { maxWaitMs: Number.POSITIVE_INFINITY, allowedGap: Number.POSITIVE_INFINITY },
 ];
 
 function getAllowedMmrGap(waitMs) {
-  return RANKED_QUEUE_MMR_WINDOWS.find((window) => waitMs < window.maxWaitMs)?.allowedGap ?? 300;
+  return RANKED_QUEUE_MMR_WINDOWS.find((window) => waitMs < window.maxWaitMs)?.allowedGap ?? Number.POSITIVE_INFINITY;
 }
 
 export class RankedQueueManager {

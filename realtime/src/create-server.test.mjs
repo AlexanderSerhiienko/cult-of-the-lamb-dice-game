@@ -597,3 +597,56 @@ describe("createRealtimeServer", () => {
     ]);
   });
 });
+
+describe("ranked matchmaking tick", () => {
+  function createServerWithRankedFetcher(createRankedMatch) {
+    return createRealtimeServer({
+      origin: "*",
+      rankedMatchmakingIntervalMs: 0,
+      verifyRoomToken: () => null,
+      fetchers: {
+        async fetchBootstrapSnapshot() {
+          return null;
+        },
+        async persistMatchState() {},
+        async hasPlayerLeftMatch() {
+          return false;
+        },
+        async fetchCurrentMatchId() {
+          return null;
+        },
+        createRankedMatch,
+      },
+      checkWebApiReady: async () => true,
+    });
+  }
+
+  it("pairs players who were already waiting once their wait allows the gap", async () => {
+    const calls = [];
+    const server = createServerWithRankedFetcher(async (payload) => {
+      calls.push(payload);
+      return { roomId: "ranked-room-1", matchId: "ranked-match-1" };
+    });
+    server.rankedQueueManager.enqueue({ userId: "u1", mmr: 100, joinedAt: 0 });
+    server.rankedQueueManager.enqueue({ userId: "u2", mmr: 900, joinedAt: 0 });
+
+    await expect(server.runRankedMatchmakingTick(30_000)).resolves.toBe(0);
+    expect(calls).toHaveLength(0);
+
+    await expect(server.runRankedMatchmakingTick(50_000)).resolves.toBe(1);
+    expect(calls).toEqual([{ seat1UserId: "u1", seat2UserId: "u2" }]);
+    expect(server.rankedQueueManager.size()).toBe(0);
+  });
+
+  it("keeps both players searching when the match cannot be created", async () => {
+    const server = createServerWithRankedFetcher(async () => {
+      throw new Error("web api down");
+    });
+    server.rankedQueueManager.enqueue({ userId: "u1", mmr: 100, joinedAt: 0 });
+    server.rankedQueueManager.enqueue({ userId: "u2", mmr: 120, joinedAt: 0 });
+
+    await expect(server.runRankedMatchmakingTick(1_000)).resolves.toBe(0);
+    expect(server.rankedQueueManager.size()).toBe(2);
+    expect(server.rankedQueueManager.get("u1")?.joinedAt).toBe(0);
+  });
+});

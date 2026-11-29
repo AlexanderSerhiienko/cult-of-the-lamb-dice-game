@@ -39,4 +39,17 @@ describe("RankedQueueManager", () => {
     const match = queue.attemptMatch(25_000);
     expect(match).not.toBeNull();
   });
+
+  it("matches any two players once they have waited 45 seconds", () => {
+    const queue = new RankedQueueManager();
+
+    queue.enqueue({ userId: "u1", mmr: 100, joinedAt: 0 });
+    queue.enqueue({ userId: "u2", mmr: 1_500, joinedAt: 0 });
+
+    expect(queue.attemptMatch(44_000)).toBeNull();
+    expect(queue.attemptMatch(45_000)).toMatchObject({
+      seat1: { userId: "u1" },
+      seat2: { userId: "u2" },
+    });
+  });
 });

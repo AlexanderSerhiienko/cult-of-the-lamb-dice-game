@@ -22,6 +22,7 @@ const DEFAULT_FETCH_RETRIES = 2;
 const DEFAULT_STALE_CLEANUP_INTERVAL_MS = 5 * 60_000;
 const DEFAULT_STALE_ROOM_MS = 30 * 60_000;
 const DEFAULT_STALE_MATCH_MS = 30 * 60_000;
+const DEFAULT_RANKED_MATCHMAKING_INTERVAL_MS = 2_000;
 async function requestWithRetry(params) {
   const {
     fetchImpl,
@@ -282,6 +283,7 @@ export function createRealtimeServer(options = {}) {
   const staleCleanupIntervalMs = options.staleCleanupIntervalMs ?? DEFAULT_STALE_CLEANUP_INTERVAL_MS;
   const staleRoomMs = options.staleRoomMs ?? DEFAULT_STALE_ROOM_MS;
   const staleMatchMs = options.staleMatchMs ?? DEFAULT_STALE_MATCH_MS;
+  const rankedMatchmakingIntervalMs = options.rankedMatchmakingIntervalMs ?? DEFAULT_RANKED_MATCHMAKING_INTERVAL_MS;
   const configValid = Boolean(origin && webApiUrl && internalSecret);
   const randomFn = options.randomFn ?? Math.random;
   const rankedTurnTimeouts = new Map();
@@ -442,33 +444,22 @@ export function createRealtimeServer(options = {}) {
         return;
       }
 
-      try {
-        const rankedMatch = await fetchers.createRankedMatch({
-          seat1UserId: matched.seat1.userId,
-          seat2UserId: matched.seat2.userId,
-        });
-
-        response.writeHead(200, { "Content-Type": "application/json" });
-        response.end(
-          JSON.stringify({
-            searching: false,
-            roomId: rankedMatch.roomId,
-            matchId: rankedMatch.matchId,
-          }),
-        );
-        return;
-      } catch (error) {
-        rankedQueueManager.enqueue(matched.seat1);
-        rankedQueueManager.enqueue(matched.seat2);
-        telemetry.trackError("ranked_matchmaking.create_failed", {
-          seat1UserId: matched.seat1.userId,
-          seat2UserId: matched.seat2.userId,
-          error: error instanceof Error ? error.message : "Unknown error",
-        });
+      const rankedMatch = await createRankedMatchForPair(matched);
+      if (!rankedMatch) {
         response.writeHead(500, { "Content-Type": "application/json" });
         response.end(JSON.stringify({ error: "Failed to create ranked match" }));
         return;
       }
+
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end(
+        JSON.stringify({
+          searching: false,
+          roomId: rankedMatch.roomId,
+          matchId: rankedMatch.matchId,
+        }),
+      );
+      return;
     }
 
     if (request.method === "GET" && request.url === "/health") {
@@ -540,6 +531,58 @@ export function createRealtimeServer(options = {}) {
       next(error);
     }
   });
+
+  // Creates the match for a pair the queue just removed; on failure puts both back so they keep searching.
+  async function createRankedMatchForPair(matched) {
+    try {
+      return await fetchers.createRankedMatch({
+        seat1UserId: matched.seat1.userId,
+        seat2UserId: matched.seat2.userId,
+      });
+    } catch (error) {
+      rankedQueueManager.enqueue(matched.seat1);
+      rankedQueueManager.enqueue(matched.seat2);
+      telemetry.trackError("ranked_matchmaking.create_failed", {
+        seat1UserId: matched.seat1.userId,
+        seat2UserId: matched.seat2.userId,
+        error: error instanceof Error ? error.message : "Unknown error",
+      });
+      return null;
+    }
+  }
+
+  // Joining the queue only tries to match at that moment. Players already waiting are re-checked here, so the
+  // rating gap really widens with their wait; their pages poll for the active match and open it.
+  let rankedMatchmakingInFlight = false;
+  async function runRankedMatchmakingTick(now = Date.now()) {
+    if (rankedMatchmakingInFlight) {
+      return 0;
+    }
+    rankedMatchmakingInFlight = true;
+    let created = 0;
+    try {
+      let matched = rankedQueueManager.attemptMatch(now);
+      while (matched) {
+        if (await createRankedMatchForPair(matched)) {
+          created += 1;
+        } else {
+          break;
+        }
+        matched = rankedQueueManager.attemptMatch(now);
+      }
+    } finally {
+      rankedMatchmakingInFlight = false;
+    }
+    return created;
+  }
+
+  const rankedMatchmakingIntervalId =
+    rankedMatchmakingIntervalMs > 0
+      ? setInterval(() => {
+          void runRankedMatchmakingTick();
+        }, rankedMatchmakingIntervalMs)
+      : null;
+  rankedMatchmakingIntervalId?.unref?.();
 
   const staleCleanupIntervalId = setInterval(() => {
     const result = roomManager.pruneStaleState({
@@ -1051,6 +1094,7 @@ export function createRealtimeServer(options = {}) {
     httpServer,
     roomManager,
     rankedQueueManager,
+    runRankedMatchmakingTick,
     async listen(port, host = "127.0.0.1") {
       await new Promise((resolve, reject) => {
         httpServer.listen(port, host, (error) => {
@@ -1065,6 +1109,9 @@ export function createRealtimeServer(options = {}) {
     },
     async close() {
       clearInterval(staleCleanupIntervalId);
+      if (rankedMatchmakingIntervalId) {
+        clearInterval(rankedMatchmakingIntervalId);
+      }
       for (const matchId of rankedTurnTimeouts.keys()) {
         clearRankedTurnTimeout(matchId);
       }
