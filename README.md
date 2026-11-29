@@ -1,80 +1,109 @@
-# Cult of the Lamb Dice Game (Knucklebones)
+<div align="center">
 
-Browser remake of the `Knucklebones` dice duel from _Cult of the Lamb_.
+# Knucklebones
 
-This project recreates the original game loop in a modern web app with bot play, local multiplayer, online private rooms, auth, leaderboard, and a separate realtime service for Socket.IO gameplay.
+**A folk-horror dice duel for the browser.** Play a bot, a friend on the same device, or anyone online.
 
-> This is a fan project and is not affiliated with or endorsed by Massive Monster or Devolver Digital.
+[**Play it now →**](https://cult-of-the-lamb-dice-game.vercel.app/)
 
-## Live Demo
+<img src="docs/screenshots/gameplay.gif" alt="A local match: dice roll in the tray, land in the columns and break when the opponent mirrors them" width="720">
 
-- Web app: [https://cult-of-the-lamb-dice-game.vercel.app/](https://cult-of-the-lamb-dice-game.vercel.app/)
+</div>
 
-## Features
+Knucklebones is a short game of luck and nerve: roll a die, put it in one of your three columns, stack equal dice
+to multiply them, and drop a matching die across the table to smash your opponent's.
 
-- Full `Knucklebones` rules and scoring
-- Bot mode with multiple difficulties
-- Local mode for 2 players on one device
-- Online private rooms with room code join flow
-- Server-authoritative realtime gameplay over Socket.IO
-- Reconnect flow with disconnect grace period
-- Google sign-in with NextAuth
-- Leaderboard and persisted match history
-- Sound and gameplay settings
+This is an independent remake of the dice game from _Cult of the Lamb_, with its own look: an ink-and-bone
+"Folk-Horror Night" design drawn for this project. It is a fan project, not affiliated with or endorsed by
+Massive Monster or Devolver Digital, and uses none of the original game's art or characters.
 
-## Rules Summary
+## Screenshots
 
-`Knucklebones` is a `1v1` dice duel:
+|                                 Main menu                                  |                                                                At the table                                                                 |
+| :------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------: |
+|              ![Main menu](docs/screenshots/desktop-home.webp)              | ![Match against the bot: a target column with the ghost die and +6, a destroyed die on the bot's board](docs/screenshots/desktop-game.webp) |
+|                                 **Result**                                 |                                                              **Choose a bot**                                                               |
+| ![Result window after a local match](docs/screenshots/desktop-result.webp) |                           ![Three bot difficulties: Easy, Medium, Hard](docs/screenshots/desktop-difficulty.webp)                           |
 
-- each player has a `3x3` board
-- players alternate turns
-- each turn rolls a die from `1..6`
-- the rolled die is placed in any non-full column
-- placing value `X` destroys opponent dice with value `X` in the matching column
-- when a board is full, the higher total score wins
+On a phone the table turns into one calm column, with your die and actions at the bottom within thumb reach:
 
-Column score uses duplicate-based multiplication:
+<p align="center">
+  <img src="docs/screenshots/phone-home.webp" alt="Main menu on a phone" width="210">
+  <img src="docs/screenshots/phone-difficulty.webp" alt="Bot difficulty on a phone" width="210">
+  <img src="docs/screenshots/phone-game.webp" alt="Match on a phone" width="210">
+  <img src="docs/screenshots/phone-result.webp" alt="Result on a phone" width="210">
+</p>
 
-- if value `v` appears `n` times in one column, that group contributes `v * n * n`
+## What you can play
 
-Examples:
+- **vs Bot** with three difficulties. The bot visibly weighs its columns before it moves.
+- **Local PvP**: two players pass one device.
+- **Private rooms**: create a room and share a six-character code or an invite link; the friend signs in and lands in
+  your room.
+- **Ranked 1v1**: a public queue with MMR. The allowed rating gap widens while you wait, and after 45 seconds any
+  opponent will do. Turns are timed; three timeouts lose the match.
+- **Choose a bot** by mode, with match history saved for signed-in players.
+- **Settings**: sound, a score preview that shows what a move would add or destroy, and Reduce motion.
 
-- `[4, 1, 4] = 17`
-- `[6, 6] = 24`
-- `[3, 3, 3] = 27`
+## How to play
 
-## Tech Stack
+Each player has a 3×3 board. On your turn you roll one die (1–6) and place it in any column that is not full.
 
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
-- Zustand
-- Prisma
-- PostgreSQL
-- NextAuth
-- Socket.IO
-- Vitest
+- **Stack to multiply.** A value that appears `n` times in one column counts `value × n × n`:
+  `[4, 1, 4] = 17`, `[6, 6] = 24`, `[3, 3, 3] = 27`.
+- **Mirror to destroy.** Placing a value removes every die of that value from the opponent's column opposite.
+- **End.** When either board is full, the higher total wins.
 
-## Project Status
+## Design
 
-Implemented:
+The look is called **Folk-Horror Night**: bone-white ink on dark paper, one red that always means "act here", a
+blackletter for names and numbers, and an old-style serif for everything else. Desktop gets the decorated version
+(double page frame, hatched shadows, sunburst, bare tree); the phone stays calm with thin outlines.
 
-- Bot mode
-- Local multiplayer
-- Online private rooms, joined by code or by invite link (`/online/join/CODE`)
-- Authoritative realtime game server
-- Reconnect and leave handling
-- Auth and leaderboard
-- Match persistence and statistics
-- Public ranked matchmaking: the allowed rating gap widens while you wait, and after 45 seconds any opponent will do
+The table is quietly alive: dice tumble into the tray, land with a bounce, and burst into splinters when destroyed;
+totals count up; candle light flickers over the page and a crow crosses it now and then. All of it stops under
+Reduce motion (the system setting or the one in the game).
 
-Planned next:
+Mockups for every screen and state, the theme and the rules are in
+[`docs/design/folk-horror-night`](docs/design/folk-horror-night/).
 
-- Getting audience from Reddit
-- Sentry connection
-- Mobile redesign
-- Web redesign
+## How it is built
+
+```
+Browser ──► Next.js app on Vercel ──► Postgres (Prisma)
+   │          pages, auth, REST API,
+   │          bot and local games run in the browser
+   │
+   └──────► Socket.IO service on Render
+              online and ranked matches; the server owns the game state
+```
+
+- **Rules engine** (`src/features/game/core`): pure functions for scoring, placement, destruction and the bot
+  for games played in the browser. Online matches run on the realtime server's own authoritative engine.
+- **Web app** (`src/`): Next.js App Router, React 19, Tailwind CSS v4 with design tokens, Zustand for game state,
+  NextAuth with Google sign-in.
+- **Realtime service** (`realtime/`): rooms, matchmaking, turn timers and reconnects with a grace period. The
+  web app signs room tokens; the realtime service checks them and reports results back through an internal API.
+- **Tests**: Vitest and Testing Library for rules, stores and components; Playwright for end-to-end flows,
+  including two signed-in players joining a room by invite link.
+
+| Folder           | What lives there                                                                                                 |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `src/app`        | Routes: menu, game modes, online rooms, ranked, leaderboard, settings, API                                       |
+| `src/features`   | One folder per feature (game, online, ranked, leaderboard, settings, home) with its components, hooks and stores |
+| `src/components` | Shared UI (buttons, panels, tabs, switches) and the hand-drawn art                                               |
+| `realtime/src`   | Socket.IO server: rooms, ranked queue, game engine, auth                                                         |
+| `prisma`         | Database schema and migrations                                                                                   |
+| `e2e`            | Playwright tests                                                                                                 |
+| `docs/design`    | Design mockups and rules                                                                                         |
+
+**Stack:** Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Zustand · Prisma 7 · PostgreSQL · NextAuth ·
+Socket.IO · Vitest · Playwright · Vercel · Render
+
+## Roadmap
+
+- Error reporting (Sentry)
+- More players: share on Reddit and game communities
 
 ## Local Development
 
