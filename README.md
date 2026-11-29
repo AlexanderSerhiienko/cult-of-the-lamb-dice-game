@@ -28,10 +28,10 @@ Massive Monster or Devolver Digital, and uses none of the original game's art or
 On a phone the table turns into one calm column, with your die and actions at the bottom within thumb reach:
 
 <p align="center">
-  <img src="docs/screenshots/phone-home.webp" alt="Main menu on a phone" width="210">
-  <img src="docs/screenshots/phone-difficulty.webp" alt="Bot difficulty on a phone" width="210">
-  <img src="docs/screenshots/phone-game.webp" alt="Match on a phone" width="210">
-  <img src="docs/screenshots/phone-result.webp" alt="Result on a phone" width="210">
+  <img src="docs/screenshots/phone-home.webp" alt="Main menu on a phone" width="180">
+  <img src="docs/screenshots/phone-difficulty.webp" alt="Bot difficulty on a phone" width="180">
+  <img src="docs/screenshots/phone-game.webp" alt="Match on a phone" width="180">
+  <img src="docs/screenshots/phone-result.webp" alt="Result on a phone" width="180">
 </p>
 
 ## What you can play
