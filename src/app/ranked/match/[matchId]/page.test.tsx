@@ -159,7 +159,8 @@ describe("RankedMatchPage", () => {
       },
     });
 
-    expect(await screen.findByText("+16 MMR")).toBeInTheDocument();
-    expect(screen.getByText("420 → 436 • Silver")).toBeInTheDocument();
+    expect(await screen.findByText("+16")).toBeInTheDocument();
+    expect(screen.getByText("436 / 600 MMR")).toBeInTheDocument();
+    expect(screen.getByText("164 to Gold")).toBeInTheDocument();
   });
 });

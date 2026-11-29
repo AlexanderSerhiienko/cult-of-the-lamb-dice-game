@@ -3,7 +3,8 @@
 import { useSession } from "next-auth/react";
 import { getAvailableColumns } from "@/features/game/core/rules";
 import { GAME_MODE, GAME_PHASE, GAME_RESULT, PLAYER } from "@/features/game/core/types";
-import type { BotDifficulty, GameMode, GameWinner } from "@/features/game/core/types";
+import type { BotDifficulty, GameWinner } from "@/features/game/core/types";
+import type { MatchOutcome } from "@/features/game/components/result-art";
 import type { TablePlacement, TableSeat } from "@/features/game/components/table/game-table";
 import type { ModeView } from "@/features/game/components/table/mode-label";
 import type { TrayView } from "@/features/game/components/table/die-tray";
@@ -15,14 +16,14 @@ export const DIFFICULTY_LABEL: Record<BotDifficulty, string> = {
   hard: "Hard",
 };
 
-function getResultText(winner: GameWinner | null, gameMode: GameMode) {
+function toOutcome(winner: GameWinner | null): MatchOutcome | null {
   switch (winner) {
     case PLAYER.PLAYER:
-      return gameMode === GAME_MODE.LOCAL_PVP ? "Player 1 wins" : "Victory";
+      return "win";
     case PLAYER.BOT:
-      return gameMode === GAME_MODE.LOCAL_PVP ? "Player 2 wins" : "Defeat";
+      return "loss";
     case GAME_RESULT.DRAW:
-      return "Draw";
+      return "draw";
     default:
       return null;
   }
@@ -113,7 +114,9 @@ export function useGamePageViewModel() {
     tray,
     turnLine,
     placement,
-    resultText: phase === GAME_PHASE.FINISHED ? getResultText(winner, gameMode) : null,
+    /** Set once the match is over, from Player 1's / your point of view. */
+    outcome: phase === GAME_PHASE.FINISHED ? toOutcome(winner) : null,
+    isLocal,
     seatScores,
     rematch,
     botMove,

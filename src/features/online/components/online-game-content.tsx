@@ -6,6 +6,8 @@ import { useSession } from "next-auth/react";
 import { GAME_PHASE } from "@/features/game/core/types";
 import { getAvailableColumns } from "@/features/game/core/rules";
 import { GameResultModal } from "@/features/game/components/game-result-modal";
+import type { MatchOutcome } from "@/features/game/components/result-art";
+import { getResultCopy } from "@/features/game/result-copy";
 import { GameTable } from "@/features/game/components/table/game-table";
 import type { ModeView } from "@/features/game/components/table/mode-label";
 import { leaveRoom } from "@/features/online/api";
@@ -24,9 +26,13 @@ type OnlineGameContentProps = {
   /** Ranked turn clock. */
   turnTimer?: { secondsLeft: number; totalSeconds: number } | null;
   opponentOffline?: boolean;
-  backToHref?: string;
-  /** Private rooms are left (and forfeited) on the way out; ranked matches are not. */
-  leaveRoomOnExit?: boolean;
+  /**
+   * private: leaving forfeits the room, the result offers the main menu.
+   * ranked: leaving keeps the match (it can be resumed), the result offers the next match.
+   */
+  kind: "private" | "ranked";
+  /** The opponent left: the result explains the forfeit. */
+  opponentLeft?: boolean;
   resultDetails?: ReactNode;
 };
 
@@ -73,17 +79,17 @@ function getSelectableOnlineColumns(params: {
   return getAvailableColumns(myBoard);
 }
 
-function getOnlineResultText(params: {
+function getOnlineOutcome(params: {
   winner: ReturnType<typeof useGameStore.getState>["winner"];
   winningToken: "player" | "bot";
-}) {
+}): MatchOutcome {
   const { winner, winningToken } = params;
 
   if (winner === "draw") {
-    return "Draw";
+    return "draw";
   }
 
-  return winner === winningToken ? "Victory" : "Defeat";
+  return winner === winningToken ? "win" : "loss";
 }
 
 export function OnlineGameContent({
@@ -96,8 +102,8 @@ export function OnlineGameContent({
   interactionBlocked = false,
   turnTimer = null,
   opponentOffline = false,
-  backToHref = "/",
-  leaveRoomOnExit = true,
+  kind,
+  opponentLeft = false,
   resultDetails,
 }: OnlineGameContentProps) {
   const router = useRouter();
@@ -130,12 +136,21 @@ export function OnlineGameContent({
   });
   const myName = session?.user?.name ?? "You";
 
+  const outcome =
+    phase === GAME_PHASE.FINISHED && winner ? getOnlineOutcome({ winner, winningToken }) : null;
+  const resultCopy = getResultCopy({
+    result: outcome ?? "draw",
+    myScore,
+    opponentScore,
+    opponentName,
+  });
+
   async function handleBack() {
     setIsLeaving(true);
-    if (leaveRoomOnExit && onlineRoomId) {
+    if (kind === "private" && onlineRoomId) {
       await leaveRoom(onlineRoomId).catch(() => undefined);
     }
-    router.push(backToHref);
+    router.push("/");
   }
 
   return (
@@ -181,21 +196,30 @@ export function OnlineGameContent({
           : null
       }
       back={{
-        label: leaveRoomOnExit ? "Leave match" : "Menu",
+        label: kind === "private" ? "Leave match" : "Menu",
         onClick: handleBack,
         disabled: isLeaving,
       }}
     >
-      {phase === GAME_PHASE.FINISHED && winner ? (
+      {outcome ? (
         <GameResultModal
-          isOpen
-          resultText={getOnlineResultText({ winner, winningToken })}
-          playerScore={myScore}
-          botScore={opponentScore}
-          onRematch={handleBack}
-          onClose={() => undefined}
-          actionLabel="Back to menu"
+          {...resultCopy}
+          summary={
+            opponentLeft ? "Opponent left the match. You win immediately." : resultCopy.summary
+          }
+          eyebrow={mode.detail ? `${mode.title} · ${mode.detail}` : mode.title}
+          scores={[
+            { name: myName, score: myScore },
+            { name: opponentName, score: opponentScore },
+          ]}
+          primaryAction={
+            kind === "ranked"
+              ? { label: "Find match", href: "/ranked" }
+              : { label: "Main menu", onClick: handleBack }
+          }
+          secondaryAction={kind === "ranked" ? { label: "Main menu", href: "/" } : undefined}
           details={resultDetails}
+          onClose={() => undefined}
         />
       ) : null}
     </GameTable>

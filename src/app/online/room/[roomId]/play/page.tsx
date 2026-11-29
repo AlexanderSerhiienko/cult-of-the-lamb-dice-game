@@ -86,6 +86,8 @@ export default function OnlinePlayPage() {
       onSelectColumn={socket.sendMove}
       mode={{ title: "Private room", detail: room?.room.code }}
       opponentName={opponent?.name ?? undefined}
+      kind="private"
+      opponentLeft={socket.status === ONLINE_UI_STATUS.OPPONENT_LEFT}
       interactionBlocked={isOnlineInteractionBlocked(socket.status)}
       opponentOffline={socket.status === ONLINE_UI_STATUS.OPPONENT_DISCONNECTED}
       banner={

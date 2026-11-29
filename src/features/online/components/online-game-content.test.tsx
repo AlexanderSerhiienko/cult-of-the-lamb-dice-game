@@ -16,6 +16,7 @@ describe("OnlineGameContent", () => {
         userId="u1"
         onSelectColumn={onSelectColumn}
         mode={{ title: "Private room" }}
+        kind="private"
         interactionBlocked
       />,
       {
@@ -54,6 +55,7 @@ describe("OnlineGameContent", () => {
         userId="u1"
         onSelectColumn={onSelectColumn}
         mode={{ title: "Private room" }}
+        kind="private"
       />,
       {
         storeOptions: {

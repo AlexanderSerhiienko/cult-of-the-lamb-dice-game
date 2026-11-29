@@ -8,13 +8,10 @@ import {
   OnlineStatusBanner,
 } from "@/features/online/components/online-status-banner";
 import { isOnlineInteractionBlocked, ONLINE_UI_STATUS } from "@/features/online/types";
+import { RankedResultSummary } from "@/features/ranked/components/ranked-result-summary";
 import { RANKED_TURN_SECONDS } from "@/features/ranked/constants";
 import { useRankedProfile } from "@/features/ranked/hooks/use-ranked-profile";
 import { useRankedMatchPage } from "@/features/ranked/hooks/use-ranked-match-page";
-
-function formatMmrDelta(delta: number) {
-  return delta > 0 ? `+${delta}` : String(delta);
-}
 
 export default function RankedMatchPage() {
   const params = useParams<{ matchId: string }>();
@@ -51,26 +48,13 @@ export default function RankedMatchPage() {
   ) : null;
   const resultDetails =
     result && profile ? (
-      <div className="space-y-3 text-left">
-        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3">
-          <p className="text-xs uppercase tracking-[0.16em] text-emerald-300">Ranked result</p>
-          <p className="mt-1 text-lg font-semibold text-emerald-100">
-            {formatMmrDelta(result.mmrDelta)} MMR
-          </p>
-          <p className="mt-1 text-sm text-slate-300">
-            {result.mmrBefore} → {result.mmrAfter} • {profile.rank}
-          </p>
-        </div>
-        <div className="space-y-2">
-          <p className="text-xs uppercase tracking-[0.16em] text-slate-500">Progress</p>
-          <div className="h-2 rounded-full bg-slate-800">
-            <div
-              className="h-full rounded-full bg-emerald-400 transition-[width]"
-              style={{ width: `${profile.progressPct}%` }}
-            />
-          </div>
-        </div>
-      </div>
+      <RankedResultSummary
+        rank={profile.rank}
+        mmrDelta={result.mmrDelta}
+        mmrAfter={result.mmrAfter}
+        progressPct={profile.progressPct}
+        nextRankMmr={profile.nextRankMmr}
+      />
     ) : null;
 
   if (status !== "authenticated") {
@@ -116,8 +100,8 @@ export default function RankedMatchPage() {
           ? null
           : { secondsLeft: turnSecondsLeft, totalSeconds: RANKED_TURN_SECONDS }
       }
-      backToHref="/"
-      leaveRoomOnExit={false}
+      kind="ranked"
+      opponentLeft={socket.status === ONLINE_UI_STATUS.OPPONENT_LEFT}
       resultDetails={resultDetails}
     />
   );

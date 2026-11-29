@@ -2,7 +2,7 @@ import type { DieValue } from "@/features/game/core/types";
 import { cx } from "@/lib/cx";
 
 export type DieTone = "plain" | "matched" | "ghost" | "burned";
-export type DieSize = "slot" | "tray" | "mini";
+export type DieSize = "slot" | "tray" | "art" | "mini";
 
 type DieProps = {
   value: DieValue;
@@ -33,6 +33,8 @@ const SIZE_CLASS: Record<DieSize, string> = {
   /* Fills its board slot. */
   slot: "size-[88%] rounded-lg border-2 p-[13%] md:size-[84%] md:rounded-[10px] md:border-[3px]",
   tray: "size-[46px] rounded-lg border-2 p-[13%] md:size-24 md:rounded-[10px] md:border-[3px]",
+  /* Pictures on the result dialog and pages. */
+  art: "size-11 rounded-lg border-2 p-1.5",
   mini: "size-[34px] rounded-md border-[1.5px] p-[5px]",
 };
 
