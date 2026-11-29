@@ -209,4 +209,28 @@ describe("OnlineRoomLobbyPage", () => {
       expect(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
     });
   });
+
+  it("copies an invite link that joins this room", async () => {
+    mockFetchRoom.mockResolvedValue(createRoomSnapshot());
+
+    const { user } = renderWithProviders(<OnlineRoomLobbyPage />, {
+      pathname: "/online/room/room-1",
+      params: { roomId: "room-1" },
+      session: {
+        status: "authenticated",
+        data: {
+          expires: "2099-01-01T00:00:00.000Z",
+          user: { id: "user-1", name: "Alex", email: "alex@example.com" },
+        },
+      },
+    });
+
+    await user.click(await screen.findByRole("button", { name: "Copy invite link" }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Link copied" })).toBeInTheDocument();
+    });
+    const code = createRoomSnapshot().room.code;
+    await expect(navigator.clipboard.readText()).resolves.toBe(`${window.location.origin}/online/join/${code}`);
+  });
 });

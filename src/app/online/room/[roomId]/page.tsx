@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActionButton } from "@/components/ui/action-button";
 import { fetchRoom, leaveRoom, startMatch, type RoomApiSnapshot } from "@/features/online/api";
+import { buildRoomInviteLink } from "@/features/online/invite-link";
 
 const LOBBY_COPY_STATE = {
   IDLE: "idle",
@@ -28,6 +29,7 @@ export default function OnlineRoomLobbyPage() {
   const [isStarting, setIsStarting] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
   const [copyState, setCopyState] = useState<LobbyCopyState>(LOBBY_COPY_STATE.IDLE);
+  const [linkCopyState, setLinkCopyState] = useState<LobbyCopyState>(LOBBY_COPY_STATE.IDLE);
   const hasNavigatedToMatchRef = useRef(false);
   const roomId = params.roomId;
 
@@ -70,6 +72,8 @@ export default function OnlineRoomLobbyPage() {
   const isMatchStarting = Boolean(room?.currentMatchId);
   const canStart = Boolean(isHost && activeMembers.length === 2 && !isStarting && !isLeaving && !isMatchStarting);
   const copyButtonLabel = copyState === LOBBY_COPY_STATE.COPIED ? "Copied" : "Copy code";
+  const copyLinkButtonLabel = linkCopyState === LOBBY_COPY_STATE.COPIED ? "Link copied" : "Copy invite link";
+  const inviteLink = room ? buildRoomInviteLink(window.location.origin, room.room.code) : "";
   const startButtonLabel = isStarting || isMatchStarting ? "Starting..." : "Start match";
   const leaveDisabled = isLeaving || isStarting || isMatchStarting;
   const showCopyError = copyState === LOBBY_COPY_STATE.FAILED;
@@ -130,6 +134,22 @@ export default function OnlineRoomLobbyPage() {
     }
   }
 
+  async function handleCopyLink() {
+    if (!room) {
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(inviteLink);
+      setLinkCopyState(LOBBY_COPY_STATE.COPIED);
+      window.setTimeout(() => {
+        setLinkCopyState(LOBBY_COPY_STATE.IDLE);
+      }, 1500);
+    } catch {
+      setLinkCopyState(LOBBY_COPY_STATE.FAILED);
+    }
+  }
+
   if (status !== "authenticated") {
     return (
       <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
@@ -159,10 +179,23 @@ export default function OnlineRoomLobbyPage() {
         >
           {copyButtonLabel}
         </ActionButton>
+        <ActionButton
+          onClick={handleCopyLink}
+          variant="neutral"
+          size="sm"
+          className="uppercase tracking-[0.16em]"
+        >
+          {copyLinkButtonLabel}
+        </ActionButton>
       </div>
-      <p className="mt-2 text-sm text-slate-400">Share this code to invite another player.</p>
+      <p className="mt-2 text-sm text-slate-400">Send the invite link or the code to another player.</p>
       {showCopyError ? (
         <p className="mt-2 text-sm text-rose-300">Could not copy room code. Please copy it manually.</p>
+      ) : null}
+      {linkCopyState === LOBBY_COPY_STATE.FAILED ? (
+        <p className="mt-2 break-all text-sm text-rose-300">
+          Could not copy the link. Copy it manually: {inviteLink}
+        </p>
       ) : null}
       {showMatchStartingNotice ? (
         <p className="mt-3 text-sm font-medium text-cyan-300">Match is starting. Connecting both players...</p>
