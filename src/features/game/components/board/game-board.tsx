@@ -11,7 +11,8 @@ export type BoardPlacement = {
   selectableColumns: ColumnIndex[];
   rolledDie: DieValue;
   /** Hovered or focused column, with the points it would add. */
-  preview: { column: ColumnIndex; gain: number } | null;
+  /** `gain` is null when the "Score preview" setting is off: the ghost die shows without +N. */
+  preview: { column: ColumnIndex; gain: number | null } | null;
   onSelect: (columnIndex: ColumnIndex) => void;
   onPreview: (columnIndex: ColumnIndex | null) => void;
 };

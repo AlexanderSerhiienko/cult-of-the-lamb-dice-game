@@ -17,7 +17,7 @@ type BoardColumnProps = {
   cue: ColumnCue;
   canSelect: boolean;
   /** Target column: the rolled die and the points it adds. */
-  ghost: { value: DieValue; gain: number } | null;
+  ghost: { value: DieValue; gain: number | null } | null;
   /** Opponent's mirrored column under threat: dice of this value burn, losing this many points. */
   doom: { value: DieValue; loss: number } | null;
   animations: SlotAnimations;

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Sunburst } from "@/components/art/sunburst";
 import { Die } from "@/features/game/components/die";
+import { DieInSun } from "@/features/game/components/die-in-sun";
 
 type InviteStatusProps = {
   /** "invite" and "joining" show the die in the sun (spinning while joining); "problem" a burned die. */
@@ -25,12 +25,7 @@ export function InviteStatus({ art, title, message, action }: InviteStatusProps)
           {art === "problem" ? (
             <Die value={2} size="choice" tone="burned" />
           ) : (
-            <span className="relative grid size-[150px] place-items-center">
-              <Sunburst spinning={art === "joining"} />
-              <span className="relative">
-                <Die value={2} size="choice" />
-              </span>
-            </span>
+            <DieInSun value={2} spinning={art === "joining"} />
           )}
         </div>
         <h2 className="font-disp text-[32px] leading-none md:text-[40px]">{title}</h2>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import {
@@ -10,7 +10,30 @@ import {
   leaveRankedQueue,
   type RankedProfileApi,
 } from "@/features/ranked/api";
+import { useElapsedSeconds } from "@/hooks/use-elapsed-seconds";
 
+/** Keeps `?searching=1` in the URL while the player is in the queue. */
+function useSearchingQueryParam(isSearching: boolean) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (isSearching === (params.get("searching") === "1")) {
+      return;
+    }
+    if (isSearching) {
+      params.set("searching", "1");
+    } else {
+      params.delete("searching");
+    }
+    const nextQuery = params.toString();
+    router.replace(nextQuery ? `${pathname}?${nextQuery}` : pathname);
+  }, [isSearching, pathname, router, searchParams]);
+}
+
+/** Ranked profile, queue join / cancel, and the jump into a match once one is found. */
 export function useRankedPage() {
   const router = useRouter();
   const { status } = useSession();
@@ -91,6 +114,9 @@ export function useRankedPage() {
     };
   }, [isSearching, router, status]);
 
+  useSearchingQueryParam(isSearching);
+  const searchSeconds = useElapsedSeconds(isSearching);
+
   async function handleFindMatch() {
     setError(null);
 
@@ -129,6 +155,7 @@ export function useRankedPage() {
     isLoading,
     isSearching,
     isCancelling,
+    searchSeconds,
     handleFindMatch,
     handleCancel,
   };

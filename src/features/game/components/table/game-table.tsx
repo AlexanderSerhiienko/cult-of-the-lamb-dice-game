@@ -6,6 +6,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { ChevronLeftIcon } from "@/components/ui/icons";
 import type { Board, ColumnIndex, DieValue } from "@/features/game/core/types";
 import { previewPlacement } from "@/features/game/core/preview";
+import { useDisplaySettings } from "@/features/settings/store/use-display-settings";
 import { GameBoard, type BoardPlacement } from "@/features/game/components/board/game-board";
 import { DieTray, type TrayView } from "@/features/game/components/table/die-tray";
 import { ModeLabel, type ModeView } from "@/features/game/components/table/mode-label";
@@ -58,6 +59,7 @@ export function GameTable({
   children,
 }: GameTableProps) {
   const [previewColumn, setPreviewColumn] = useState<ColumnIndex | null>(null);
+  const showScorePreview = useDisplaySettings((state) => state.scorePreview);
   const activeColumn =
     placement && previewColumn !== null && placement.columns.includes(previewColumn)
       ? previewColumn
@@ -80,7 +82,9 @@ export function GameTable({
       selectableColumns: placement.columns,
       rolledDie: placement.die,
       preview:
-        preview && activeColumn !== null ? { column: activeColumn, gain: preview.gain } : null,
+        preview && activeColumn !== null
+          ? { column: activeColumn, gain: showScorePreview ? preview.gain : null }
+          : null,
       onSelect: placement.onSelect,
       onPreview: setPreviewColumn,
     };
@@ -88,6 +92,7 @@ export function GameTable({
 
   function doomFor(seat: "me" | "opponent") {
     if (
+      !showScorePreview ||
       !placement ||
       placement.seat === seat ||
       !preview ||

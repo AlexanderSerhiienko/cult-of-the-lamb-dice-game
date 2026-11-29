@@ -3,7 +3,10 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn, useSession } from "next-auth/react";
+import { ScreenLayout } from "@/components/layout/screen-layout";
+import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
+import { TextField } from "@/components/ui/text-field";
 
 const isTestAuthEnabled = process.env.NEXT_PUBLIC_ENABLE_TEST_AUTH === "1";
 
@@ -20,24 +23,29 @@ function TestAuthPageContent() {
 
   if (!isTestAuthEnabled) {
     return (
-      <section className="mx-auto max-w-lg rounded-xl border border-slate-800 bg-slate-900/60 p-6">
-        <h1 className="text-xl font-semibold text-slate-100">Test auth is disabled</h1>
-        <p className="mt-3 text-sm text-slate-400">
-          Enable it with <code>NEXT_PUBLIC_ENABLE_TEST_AUTH=1</code> and{" "}
-          <code>ENABLE_TEST_AUTH=1</code>.
-        </p>
-      </section>
+      <ScreenLayout
+        title="Test auth is disabled"
+        lead={
+          <>
+            Enable it with <code>NEXT_PUBLIC_ENABLE_TEST_AUTH=1</code> and{" "}
+            <code>ENABLE_TEST_AUTH=1</code>.
+          </>
+        }
+        showAccount={false}
+      />
     );
   }
 
   if (status === "authenticated") {
     return (
-      <section className="mx-auto max-w-lg rounded-xl border border-slate-800 bg-slate-900/60 p-6">
-        <h1 className="text-xl font-semibold text-slate-100">Already signed in</h1>
-        <Button onClick={() => router.push(nextPath)} variant="primary" className="mt-4">
-          Continue
-        </Button>
-      </section>
+      <ScreenLayout
+        title="Already signed in"
+        actions={
+          <Button onClick={() => router.push(nextPath)} variant="primary">
+            Continue
+          </Button>
+        }
+      />
     );
   }
 
@@ -63,52 +71,40 @@ function TestAuthPageContent() {
   }
 
   return (
-    <section className="mx-auto max-w-lg rounded-xl border border-slate-800 bg-slate-900/60 p-6">
-      <h1 className="text-xl font-semibold text-slate-100">Test auth</h1>
-      <p className="mt-2 text-sm text-slate-400">Use this page only for local browser tests.</p>
-
-      <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
-        <label className="block text-sm text-slate-200">
-          <span className="mb-2 block">Email</span>
-          <input
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none"
-            type="email"
-            name="email"
-          />
-        </label>
-
-        <label className="block text-sm text-slate-200">
-          <span className="mb-2 block">Name</span>
-          <input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none"
-            type="text"
-            name="name"
-          />
-        </label>
-
+    <ScreenLayout
+      title="Test auth"
+      lead="Use this page only for local browser tests."
+      showAccount={false}
+      contentClassName="md:w-full md:max-w-[420px]"
+    >
+      <form className="flex w-full flex-col gap-4" onSubmit={handleSubmit}>
+        <TextField
+          label="Email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          type="email"
+          name="email"
+        />
+        <TextField
+          label="Name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          type="text"
+          name="name"
+        />
         <Button type="submit" disabled={submitting || !email} variant="primary">
           {submitting ? "Signing in..." : "Sign in with test auth"}
         </Button>
       </form>
 
-      {error ? <p className="mt-4 text-sm text-rose-300">{error}</p> : null}
-    </section>
+      {error ? <Banner>{error}</Banner> : null}
+    </ScreenLayout>
   );
 }
 
 export default function TestAuthPage() {
   return (
-    <Suspense
-      fallback={
-        <section className="mx-auto max-w-lg rounded-xl border border-slate-800 bg-slate-900/60 p-6">
-          <h1 className="text-xl font-semibold text-slate-100">Loading test auth…</h1>
-        </section>
-      }
-    >
+    <Suspense fallback={<ScreenLayout title="Test auth" lead="Loading..." showAccount={false} />}>
       <TestAuthPageContent />
     </Suspense>
   );

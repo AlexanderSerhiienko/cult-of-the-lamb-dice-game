@@ -1,140 +1,100 @@
 "use client";
 
-import { Suspense, useEffect } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { PagePanel } from "@/components/layout/page-panel";
+import { Suspense } from "react";
+import { SignInNotice } from "@/components/auth/sign-in-notice";
+import { ScreenLayout } from "@/components/layout/screen-layout";
+import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
-import type { RankedProfileApi } from "@/features/ranked/api";
+import { Panel } from "@/components/ui/panel";
+import { QueueSearch } from "@/features/ranked/components/queue-search";
+import { RankCard } from "@/features/ranked/components/rank-card";
+import { RankLadder } from "@/features/ranked/components/rank-ladder";
 import { useRankedPage } from "@/features/ranked/hooks/use-ranked-page";
+import { cx } from "@/lib/cx";
 
-function formatRankProgress(profile: RankedProfileApi) {
-  if (profile.nextRankMmr === null) {
-    return `${profile.mmr} MMR`;
-  }
+const TITLE = "Ranked 1v1";
+const LEAD = "Queue into a timed duel and climb by MMR.";
 
-  return `${profile.mmr} / ${profile.nextRankMmr} MMR`;
-}
-
+/*
+ * Desktop: the rank (or search) panel with its button, and the ladder panel beside it.
+ * Phone: no panels; the left panel's box is dropped (`contents`) so its button can sit
+ * at the bottom of the screen, under the ladder (`order`).
+ */
 function RankedPageContent() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const {
-    status,
-    profile,
-    error,
-    isLoading,
-    isSearching,
-    isCancelling,
-    handleFindMatch,
-    handleCancel,
-  } = useRankedPage();
+  const ranked = useRankedPage();
+  const { profile, isSearching } = ranked;
 
-  useEffect(() => {
-    const params = new URLSearchParams(searchParams.toString());
-    const currentlySearching = params.get("searching") === "1";
-
-    if (isSearching === currentlySearching) {
-      return;
-    }
-
-    if (isSearching) {
-      params.set("searching", "1");
-    } else {
-      params.delete("searching");
-    }
-
-    const nextQuery = params.toString();
-    router.replace(nextQuery ? `${pathname}?${nextQuery}` : pathname);
-  }, [isSearching, pathname, router, searchParams]);
-
-  if (status !== "authenticated") {
+  if (ranked.status !== "authenticated") {
     return (
-      <PagePanel
-        maxWidthClassName="max-w-xl"
-        panelClassName="rounded-xl border border-slate-800 bg-slate-900/60 p-6 pt-14 sm:pt-16"
-        backHref="/"
-      >
-        <h1 className="text-xl font-semibold text-slate-100">Ranked 1v1</h1>
-        <p className="mt-3 text-sm text-slate-400">Sign in first to search for ranked matches.</p>
-      </PagePanel>
+      <ScreenLayout title={TITLE} showAccount={false}>
+        <SignInNotice message="Sign in first to search for ranked matches." />
+      </ScreenLayout>
     );
   }
 
-  if (isLoading || !profile) {
+  if (ranked.isLoading || !profile) {
     return (
-      <PagePanel
-        maxWidthClassName="max-w-xl"
-        panelClassName="rounded-xl border border-slate-800 bg-slate-900/60 p-6 pt-14 sm:pt-16"
-        backHref={isSearching ? undefined : "/"}
-      >
-        <p className="text-sm text-slate-300">Loading ranked queue...</p>
-        {error ? <p className="mt-3 text-sm text-rose-300">{error}</p> : null}
-      </PagePanel>
+      <ScreenLayout title={TITLE} lead="Loading ranked queue..." accountShowsRank={false}>
+        {ranked.error ? <Banner>{ranked.error}</Banner> : null}
+      </ScreenLayout>
     );
   }
 
   return (
-    <PagePanel
-      maxWidthClassName="max-w-xl"
-      panelClassName="rounded-xl border border-slate-800 bg-slate-900/60 p-6 pt-14 sm:pt-16"
-      backHref={isSearching ? undefined : "/"}
+    <ScreenLayout
+      title={TITLE}
+      lead={LEAD}
+      hideBack={isSearching}
+      accountShowsRank={false}
+      contentClassName="flex-1 md:flex-none"
     >
-      <h1 className="text-xl font-semibold text-slate-100">Ranked 1v1</h1>
-      <p className="mt-2 text-sm text-slate-400">Queue into a timed duel and climb by MMR.</p>
-
-      <div className="mt-5 rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-xs uppercase tracking-[0.18em] text-slate-500">Current rank</p>
-            <p className="mt-1 text-lg font-semibold text-slate-100">{profile.rank}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-xs uppercase tracking-[0.18em] text-slate-500">Progress</p>
-            <p className="mt-1 text-sm text-slate-200">{formatRankProgress(profile)}</p>
-          </div>
-        </div>
-        <div className="mt-4 h-2 rounded-full bg-slate-800">
+      <div className="flex flex-1 flex-col gap-6 lg:grid lg:grid-cols-[460px_400px] lg:gap-10">
+        <Panel
+          framedOnPhone={false}
+          className="contents md:flex md:min-h-[400px] md:flex-col md:gap-6"
+        >
           <div
-            className="h-full rounded-full bg-emerald-400 transition-[width]"
-            style={{ width: `${profile.progressPct}%` }}
-          />
-        </div>
-      </div>
+            className={cx("order-1 flex flex-col md:order-none md:flex-1", isSearching && "flex-1")}
+          >
+            {isSearching ? (
+              <QueueSearch elapsedSeconds={ranked.searchSeconds} />
+            ) : (
+              <RankCard profile={profile} />
+            )}
+          </div>
+          <div className="order-3 mt-auto flex flex-col md:order-none">
+            {isSearching ? (
+              <Button onClick={ranked.handleCancel} disabled={ranked.isCancelling} fullWidth>
+                {ranked.isCancelling ? "Cancelling..." : "Cancel search"}
+              </Button>
+            ) : (
+              <Button variant="primary" onClick={ranked.handleFindMatch} fullWidth>
+                Find match
+              </Button>
+            )}
+          </div>
+        </Panel>
 
-      <div className="mt-6 flex flex-wrap gap-3">
-        {isSearching ? (
-          <Button onClick={handleCancel} disabled={isCancelling}>
-            {isCancelling ? "Cancelling..." : "Cancel search"}
-          </Button>
-        ) : (
-          <Button onClick={handleFindMatch} variant="primary">
-            Find match
-          </Button>
-        )}
-      </div>
+        <Panel
+          framedOnPhone={false}
+          className={isSearching ? "order-2 hidden md:block" : "order-2"}
+        >
+          <RankLadder currentRank={profile.rank} />
+        </Panel>
 
-      {isSearching ? (
-        <p className="mt-4 text-sm text-cyan-300">Searching for a nearby opponent...</p>
-      ) : null}
-      {error ? <p className="mt-4 text-sm text-rose-300">{error}</p> : null}
-    </PagePanel>
+        {ranked.error ? (
+          <div className="order-3 lg:col-span-2">
+            <Banner>{ranked.error}</Banner>
+          </div>
+        ) : null}
+      </div>
+    </ScreenLayout>
   );
 }
 
 export default function RankedPage() {
   return (
-    <Suspense
-      fallback={
-        <PagePanel
-          maxWidthClassName="max-w-xl"
-          panelClassName="rounded-xl border border-slate-800 bg-slate-900/60 p-6 pt-14 sm:pt-16"
-          backHref="/"
-        >
-          <p className="text-sm text-slate-300">Loading ranked queue...</p>
-        </PagePanel>
-      }
-    >
+    <Suspense fallback={<ScreenLayout title={TITLE} lead="Loading ranked queue..." />}>
       <RankedPageContent />
     </Suspense>
   );

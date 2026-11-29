@@ -1,101 +1,80 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { PagePanel } from "@/components/layout/page-panel";
-import type { LeaderboardEntry, LeaderboardResponse } from "@/features/leaderboard/types";
+import { useSession } from "next-auth/react";
+import { useId, useState } from "react";
+import { ScreenLayout } from "@/components/layout/screen-layout";
+import { Banner } from "@/components/ui/banner";
+import { Tabs } from "@/components/ui/tabs";
+import { LeaderboardEmpty } from "@/features/leaderboard/components/leaderboard-empty";
+import { LeaderboardTable } from "@/features/leaderboard/components/leaderboard-table";
+import { useLeaderboard, type LeaderboardMode } from "@/features/leaderboard/hooks/use-leaderboard";
+
+const MODES: ReadonlyArray<{
+  value: LeaderboardMode;
+  label: string;
+  empty: { message: string; action: { label: string; href: string } };
+}> = [
+  {
+    value: "bot",
+    label: "Bot",
+    empty: {
+      message: "Play a bot match to appear here.",
+      action: { label: "Play vs Bot", href: "/bot" },
+    },
+  },
+  {
+    value: "online",
+    label: "Online",
+    empty: {
+      message: "Play an online match to appear here.",
+      action: { label: "Private PvP", href: "/online" },
+    },
+  },
+  {
+    value: "local",
+    label: "Local",
+    empty: {
+      message: "Play a local match to appear here.",
+      action: { label: "Play Local PvP", href: "/game/local" },
+    },
+  },
+];
 
 export default function LeaderboardPage() {
-  const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { data: session } = useSession();
+  const [mode, setMode] = useState<LeaderboardMode>("bot");
+  const { loading, entries, error } = useLeaderboard(mode);
+  const panelId = useId();
+  const current = MODES.find((item) => item.value === mode) ?? MODES[0];
 
-  useEffect(() => {
-    let active = true;
-
-    const load = async () => {
-      try {
-        const response = await fetch("/api/leaderboard?mode=bot&limit=20");
-        if (!response.ok) {
-          throw new Error("Failed to load leaderboard");
-        }
-
-        const data = (await response.json()) as LeaderboardResponse;
-
-        if (!active) {
-          return;
-        }
-
-        setEntries(data.entries);
-      } catch (requestError) {
-        if (!active) {
-          return;
-        }
-
-        setError(requestError instanceof Error ? requestError.message : "Unknown error");
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    };
-
-    void load();
-
-    return () => {
-      active = false;
-    };
-  }, []);
+  let content;
+  if (loading) {
+    content = <p className="py-12 text-center text-[17px] text-bone-2 italic">Loading...</p>;
+  } else if (error) {
+    content = (
+      <div className="py-6 md:p-6">
+        <Banner>{error}</Banner>
+      </div>
+    );
+  } else if (entries.length === 0) {
+    content = <LeaderboardEmpty message={current.empty.message} action={current.empty.action} />;
+  } else {
+    content = <LeaderboardTable entries={entries} currentUserId={session?.user?.id ?? null} />;
+  }
 
   return (
-    <PagePanel
-      maxWidthClassName="max-w-3xl"
-      panelClassName="space-y-6 rounded-2xl border border-slate-700 bg-slate-900/70 p-6 pt-14 shadow-xl shadow-slate-950/40 md:p-8 md:pt-16"
-      backHref="/"
+    <ScreenLayout
+      title="Leaderboard"
+      showTree={false}
+      contentClassName="md:w-full md:max-w-[1000px]"
     >
-      <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight text-slate-100 md:text-4xl">
-          Leaderboard
-        </h1>
-        <p className="text-sm text-slate-300/85 md:text-base">
-          Top players in tracked bot matches.
-        </p>
-      </div>
-
-      {loading ? <p className="text-sm text-slate-300">Loading...</p> : null}
-      {error ? <p className="text-sm text-rose-300">{error}</p> : null}
-
-      {!loading && !error ? (
-        <div className="overflow-hidden rounded-xl border border-slate-700">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-800/70 text-slate-200">
-              <tr>
-                <th className="px-4 py-3">#</th>
-                <th className="px-4 py-3">Player</th>
-                <th className="px-4 py-3">Games</th>
-                <th className="px-4 py-3">W/L/D</th>
-                <th className="px-4 py-3">Win rate</th>
-                <th className="px-4 py-3">Total score</th>
-                <th className="px-4 py-3">Best score</th>
-              </tr>
-            </thead>
-            <tbody>
-              {entries.map((entry, index) => (
-                <tr key={entry.userId} className="border-t border-slate-800 text-slate-300">
-                  <td className="px-4 py-3">{index + 1}</td>
-                  <td className="px-4 py-3">{entry.displayName}</td>
-                  <td className="px-4 py-3">{entry.games}</td>
-                  <td className="px-4 py-3">
-                    {entry.wins}/{entry.losses}/{entry.draws}
-                  </td>
-                  <td className="px-4 py-3">{entry.winRate}%</td>
-                  <td className="px-4 py-3">{entry.totalScore}</td>
-                  <td className="px-4 py-3">{entry.bestScore}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {/* Desktop: one framed block with the tabs in its header. Phone: tabs over a plain list. */}
+      <section className="w-full md:border-2 md:border-bone md:bg-plate md:hatch-shadow">
+        <Tabs label="Game mode" tabs={MODES} value={mode} onChange={setMode} panelId={panelId} />
+        <div id={panelId} role="tabpanel">
+          {content}
         </div>
-      ) : null}
-    </PagePanel>
+      </section>
+    </ScreenLayout>
   );
 }

@@ -13,6 +13,10 @@ type ScreenLayoutProps = {
   backHref?: string | null;
   /** Rank and MMR in the account badge; off on ranked screens, which show them already. */
   accountShowsRank?: boolean;
+  /** No way back, e.g. while searching for a ranked match (cancel first). */
+  hideBack?: boolean;
+  /** The corner tree on wide screens; off where the content is too wide for it. */
+  showTree?: boolean;
   /** Hide the account corner, e.g. when the page itself asks the player to sign in. */
   showAccount?: boolean;
   /** Primary actions: at the bottom of the phone screen, centred under the content on desktop. */
@@ -29,14 +33,16 @@ export function ScreenLayout({
   backHref = "/",
   accountShowsRank = true,
   showAccount = true,
+  hideBack = false,
+  showTree = true,
   actions,
   children,
   contentClassName,
 }: ScreenLayoutProps) {
   return (
-    <div className="screen-layout relative">
+    <div className={cx("screen-layout relative", hideBack && "gap-x-0")}>
       <div className="flex items-center [grid-area:back] md:px-5">
-        {backHref === null ? (
+        {hideBack ? null : backHref === null ? (
           <Link href="/" className="font-disp text-2xl leading-none whitespace-nowrap text-bone">
             Knucklebones
           </Link>
@@ -81,7 +87,9 @@ export function ScreenLayout({
         </div>
       ) : null}
 
-      <BareTree className="pointer-events-none absolute bottom-[18px] left-2.5 -z-10 hidden h-[251px] w-[190px] wide:block" />
+      {showTree ? (
+        <BareTree className="pointer-events-none absolute bottom-[18px] left-2.5 -z-10 hidden h-[251px] w-[190px] wide:block" />
+      ) : null}
     </div>
   );
 }

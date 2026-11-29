@@ -1,5 +1,6 @@
 import { BOT_DIFFICULTY } from "@/features/game/core/types";
 import type { BotDifficulty } from "@/features/game/core/types";
+import { getLocalStorage } from "@/lib/local-storage";
 
 const BOT_DIFFICULTY_STORAGE_KEY = "knucklebones.botDifficulty";
 
@@ -11,21 +12,8 @@ function isBotDifficulty(value: string): value is BotDifficulty {
   );
 }
 
-function getStorage(): Storage | null {
-  if (
-    typeof window === "undefined" ||
-    typeof window.localStorage === "undefined" ||
-    typeof window.localStorage.getItem !== "function" ||
-    typeof window.localStorage.setItem !== "function"
-  ) {
-    return null;
-  }
-
-  return window.localStorage;
-}
-
 export function readBotDifficulty(): BotDifficulty {
-  const storage = getStorage();
+  const storage = getLocalStorage();
   if (!storage) {
     return BOT_DIFFICULTY.MEDIUM;
   }
@@ -39,7 +27,7 @@ export function readBotDifficulty(): BotDifficulty {
 }
 
 export function writeBotDifficulty(difficulty: BotDifficulty): void {
-  const storage = getStorage();
+  const storage = getLocalStorage();
   if (!storage) {
     return;
   }
