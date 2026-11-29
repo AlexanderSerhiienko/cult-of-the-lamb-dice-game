@@ -2,22 +2,22 @@
 
 import { useEffect } from "react";
 import type { ReactNode } from "react";
+import { cx } from "@/lib/cx";
 
 type ModalProps = {
   isOpen: boolean;
   onClose: () => void;
   children: ReactNode;
-  overlayClassName?: string;
-  contentClassName?: string;
+  /** Id of the element that names the dialog (usually its heading). */
+  labelledBy?: string;
+  className?: string;
 };
 
-export function Modal({
-  isOpen,
-  onClose,
-  children,
-  overlayClassName = "",
-  contentClassName = "",
-}: ModalProps) {
+/*
+ * Centred card over a dark scrim; the screen behind stays visible but dimmed.
+ * Desktop adds the double inner rule. Escape and a click on the scrim close it.
+ */
+export function Modal({ isOpen, onClose, children, labelledBy, className }: ModalProps) {
   useEffect(() => {
     if (!isOpen) {
       return;
@@ -39,7 +39,7 @@ export function Modal({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm ${overlayClassName}`}
+      className="fixed inset-0 z-50 grid place-items-center bg-pit/80 px-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))]"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -49,7 +49,11 @@ export function Modal({
       <div
         role="dialog"
         aria-modal="true"
-        className={`w-full rounded-xl border border-slate-600 bg-slate-950 p-5 shadow-2xl ${contentClassName}`}
+        aria-labelledby={labelledBy}
+        className={cx(
+          "animate-modal-pop flex w-full max-w-[420px] flex-col items-center gap-3.5 border-[1.5px] border-bone bg-soot px-[18px] pt-[26px] pb-[22px] text-center md:w-auto md:max-w-none md:min-w-[560px] md:gap-[18px] md:border-[3px] md:px-14 md:pt-10 md:pb-11 md:inner-frame",
+          className,
+        )}
       >
         {children}
       </div>

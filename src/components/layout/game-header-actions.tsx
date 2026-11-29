@@ -1,4 +1,4 @@
-import { HeaderActionButton } from "@/components/ui/header-action-button";
+import { Button } from "@/components/ui/button";
 
 type GameHeaderActionsProps = {
   onStartGame: () => void;
@@ -12,11 +12,13 @@ export function GameHeaderActions({
   isResetDisabled,
 }: GameHeaderActionsProps) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <HeaderActionButton onClick={onStartGame}>New game</HeaderActionButton>
-      <HeaderActionButton variant="secondary" onClick={onResetGame} disabled={isResetDisabled}>
+    <div className="flex items-center gap-2.5">
+      <Button size="sm" variant="primary" onClick={onStartGame}>
+        New game
+      </Button>
+      <Button size="sm" onClick={onResetGame} disabled={isResetDisabled}>
         Reset
-      </HeaderActionButton>
+      </Button>
     </div>
   );
 }

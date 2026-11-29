@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { signIn, useSession } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
 import { PagePanel } from "@/components/layout/page-panel";
-import { ActionButton } from "@/components/ui/action-button";
+import { Button } from "@/components/ui/button";
 import { joinRoom } from "@/features/online/api";
 import { isRoomCode, normalizeRoomCode } from "@/features/online/invite-link";
 
@@ -48,13 +48,13 @@ export default function JoinRoomByLinkPage() {
     body = (
       <>
         <p className="mt-3 text-sm text-slate-400">Sign in to join room {code}.</p>
-        <ActionButton
+        <Button
           className="mt-5"
           onClick={() => signIn("google", { callbackUrl: `/online/join/${code}` })}
-          variant="accent"
+          variant="primary"
         >
           Sign in with Google
-        </ActionButton>
+        </Button>
       </>
     );
   } else if (error) {
@@ -77,7 +77,6 @@ export default function JoinRoomByLinkPage() {
       maxWidthClassName="max-w-xl"
       panelClassName="rounded-xl border border-slate-800 bg-slate-900/60 p-6 pt-14 sm:pt-16"
       backHref="/"
-      backInsetClassName="left-4 top-4 sm:left-6 sm:top-6"
     >
       <h1 className="text-xl font-semibold text-slate-100">Join a room</h1>
       {body}

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { PagePanel } from "@/components/layout/page-panel";
-import { ActionButton } from "@/components/ui/action-button";
+import { Button } from "@/components/ui/button";
 import { createRoom, joinRoom } from "@/features/online/api";
 
 export default function OnlineEntryPage() {
@@ -46,7 +46,6 @@ export default function OnlineEntryPage() {
         maxWidthClassName="max-w-xl"
         panelClassName="rounded-xl border border-slate-800 bg-slate-900/60 p-6 pt-14 sm:pt-16"
         backHref="/"
-        backInsetClassName="left-4 top-4 sm:left-6 sm:top-6"
       >
         <h1 className="text-xl font-semibold text-slate-100">Online private rooms</h1>
         <p className="mt-3 text-sm text-slate-400">Sign in first to create or join online rooms.</p>
@@ -59,7 +58,6 @@ export default function OnlineEntryPage() {
       maxWidthClassName="max-w-xl"
       panelClassName="rounded-xl border border-slate-800 bg-slate-900/60 p-6 pt-14 sm:pt-16"
       backHref="/"
-      backInsetClassName="left-4 top-4 sm:left-6 sm:top-6"
     >
       <h1 className="text-xl font-semibold text-slate-100">Online private rooms</h1>
       <p className="mt-2 text-sm text-slate-400">
@@ -67,9 +65,9 @@ export default function OnlineEntryPage() {
       </p>
 
       <div className="mt-5 flex flex-col gap-3">
-        <ActionButton onClick={handleCreate} disabled={loading} variant="accent">
+        <Button onClick={handleCreate} disabled={loading} variant="primary">
           Create room
-        </ActionButton>
+        </Button>
 
         <div className="flex gap-2">
           <input
@@ -79,13 +77,9 @@ export default function OnlineEntryPage() {
             className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none"
             maxLength={6}
           />
-          <ActionButton
-            onClick={handleJoin}
-            disabled={loading || joinCode.length !== 6}
-            variant="neutral"
-          >
+          <Button onClick={handleJoin} disabled={loading || joinCode.length !== 6}>
             Join
-          </ActionButton>
+          </Button>
         </div>
       </div>
 

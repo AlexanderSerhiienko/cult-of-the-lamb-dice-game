@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { GameHeaderActions } from "@/components/layout/game-header-actions";
-import { HeaderAccountPanel } from "@/components/layout/header-account-panel";
+import { AccountBadge } from "@/components/layout/account-badge";
+import { TopBar } from "@/components/layout/top-bar";
 import { OnlineHeaderActions } from "@/components/layout/online-header-actions";
 import { GAME_STATUS } from "@/features/game/core/types";
 import { useGameStore } from "@/features/game/store/use-game-store";
@@ -89,50 +90,35 @@ export function AppShell({ children }: AppShellProps) {
     onLeave: resetGame,
   });
 
+  const headerActions = routeContext.showGameActions ? (
+    <GameHeaderActions
+      onStartGame={startGame}
+      onResetGame={resetGame}
+      isResetDisabled={status === GAME_STATUS.IDLE}
+    />
+  ) : routeContext.showOnlineActions ? (
+    <OnlineHeaderActions onLeaveMatch={handleLeaveOnlineMatch} isLeaving={isLeavingOnlineMatch} />
+  ) : null;
+
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
-      <header className="border-b border-slate-800/80 bg-slate-950/70 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-6 py-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 items-center gap-3">
-            <Link
-              href="/"
-              className="shrink-0 text-lg font-semibold tracking-[0.08em] text-slate-100"
-            >
+    <div className="flex min-h-dvh flex-col px-4 pt-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))] md:page-frame md:px-11 md:pt-3.5 md:pb-11">
+      <TopBar
+        left={
+          <>
+            <Link href="/" className="font-disp text-2xl leading-none whitespace-nowrap text-bone">
               Knucklebones
             </Link>
             {routeContext.contextLabel ? (
-              <span className="hidden text-xs font-medium uppercase tracking-[0.22em] text-slate-500 sm:inline">
+              <span className="hidden text-[15px] whitespace-nowrap text-bone-2 italic sm:inline">
                 {routeContext.contextLabel}
               </span>
             ) : null}
-          </div>
-
-          <div className="flex flex-1 flex-col gap-3 lg:min-w-0 lg:flex-row lg:items-center lg:justify-end">
-            {routeContext.showGameActions || routeContext.showOnlineActions ? (
-              <div className="flex min-w-0 items-center justify-start rounded-2xl border border-slate-800/80 bg-slate-900/70 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.02)] lg:justify-center">
-                {routeContext.showGameActions ? (
-                  <GameHeaderActions
-                    onStartGame={startGame}
-                    onResetGame={resetGame}
-                    isResetDisabled={status === GAME_STATUS.IDLE}
-                  />
-                ) : null}
-                {routeContext.showOnlineActions ? (
-                  <OnlineHeaderActions
-                    onLeaveMatch={handleLeaveOnlineMatch}
-                    isLeaving={isLeavingOnlineMatch}
-                  />
-                ) : null}
-              </div>
-            ) : null}
-
-            <div className="flex items-center justify-start lg:justify-end">
-              <HeaderAccountPanel showRankedSegment={routeContext.showRankedSegment} />
-            </div>
-          </div>
-        </div>
-      </header>
-      <main className="mx-auto w-full max-w-6xl px-6 py-4">{children}</main>
+          </>
+        }
+        center={headerActions}
+        right={<AccountBadge showRank={routeContext.showRankedSegment} />}
+      />
+      <main className="isolate flex min-h-0 flex-1 flex-col">{children}</main>
     </div>
   );
 }

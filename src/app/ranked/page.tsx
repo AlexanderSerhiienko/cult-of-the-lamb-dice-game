@@ -3,7 +3,7 @@
 import { Suspense, useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { PagePanel } from "@/components/layout/page-panel";
-import { ActionButton } from "@/components/ui/action-button";
+import { Button } from "@/components/ui/button";
 import type { RankedProfileApi } from "@/features/ranked/api";
 import { useRankedPage } from "@/features/ranked/hooks/use-ranked-page";
 
@@ -54,7 +54,6 @@ function RankedPageContent() {
         maxWidthClassName="max-w-xl"
         panelClassName="rounded-xl border border-slate-800 bg-slate-900/60 p-6 pt-14 sm:pt-16"
         backHref="/"
-        backInsetClassName="left-4 top-4 sm:left-6 sm:top-6"
       >
         <h1 className="text-xl font-semibold text-slate-100">Ranked 1v1</h1>
         <p className="mt-3 text-sm text-slate-400">Sign in first to search for ranked matches.</p>
@@ -68,7 +67,6 @@ function RankedPageContent() {
         maxWidthClassName="max-w-xl"
         panelClassName="rounded-xl border border-slate-800 bg-slate-900/60 p-6 pt-14 sm:pt-16"
         backHref={isSearching ? undefined : "/"}
-        backInsetClassName="left-4 top-4 sm:left-6 sm:top-6"
       >
         <p className="text-sm text-slate-300">Loading ranked queue...</p>
         {error ? <p className="mt-3 text-sm text-rose-300">{error}</p> : null}
@@ -81,7 +79,6 @@ function RankedPageContent() {
       maxWidthClassName="max-w-xl"
       panelClassName="rounded-xl border border-slate-800 bg-slate-900/60 p-6 pt-14 sm:pt-16"
       backHref={isSearching ? undefined : "/"}
-      backInsetClassName="left-4 top-4 sm:left-6 sm:top-6"
     >
       <h1 className="text-xl font-semibold text-slate-100">Ranked 1v1</h1>
       <p className="mt-2 text-sm text-slate-400">Queue into a timed duel and climb by MMR.</p>
@@ -107,13 +104,13 @@ function RankedPageContent() {
 
       <div className="mt-6 flex flex-wrap gap-3">
         {isSearching ? (
-          <ActionButton onClick={handleCancel} disabled={isCancelling} variant="neutral">
+          <Button onClick={handleCancel} disabled={isCancelling}>
             {isCancelling ? "Cancelling..." : "Cancel search"}
-          </ActionButton>
+          </Button>
         ) : (
-          <ActionButton onClick={handleFindMatch} variant="accent">
+          <Button onClick={handleFindMatch} variant="primary">
             Find match
-          </ActionButton>
+          </Button>
         )}
       </div>
 
@@ -133,7 +130,6 @@ export default function RankedPage() {
           maxWidthClassName="max-w-xl"
           panelClassName="rounded-xl border border-slate-800 bg-slate-900/60 p-6 pt-14 sm:pt-16"
           backHref="/"
-          backInsetClassName="left-4 top-4 sm:left-6 sm:top-6"
         >
           <p className="text-sm text-slate-300">Loading ranked queue...</p>
         </PagePanel>

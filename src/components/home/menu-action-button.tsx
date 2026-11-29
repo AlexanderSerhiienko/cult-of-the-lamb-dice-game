@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ActionButton } from "@/components/ui/action-button";
+import { Button } from "@/components/ui/button";
 
 type MenuActionButtonProps = {
   children: ReactNode;
@@ -9,8 +9,8 @@ type MenuActionButtonProps = {
 
 export function MenuActionButton({ children, href, disabled = false }: MenuActionButtonProps) {
   return (
-    <ActionButton href={href} disabled={disabled} variant="menu" size="lg" shape="xl" fullWidth>
+    <Button href={href} disabled={disabled} variant="primary" fullWidth>
       {children}
-    </ActionButton>
+    </Button>
   );
 }

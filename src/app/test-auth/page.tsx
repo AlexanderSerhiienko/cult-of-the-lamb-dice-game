@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn, useSession } from "next-auth/react";
-import { ActionButton } from "@/components/ui/action-button";
+import { Button } from "@/components/ui/button";
 
 const isTestAuthEnabled = process.env.NEXT_PUBLIC_ENABLE_TEST_AUTH === "1";
 
@@ -34,9 +34,9 @@ function TestAuthPageContent() {
     return (
       <section className="mx-auto max-w-lg rounded-xl border border-slate-800 bg-slate-900/60 p-6">
         <h1 className="text-xl font-semibold text-slate-100">Already signed in</h1>
-        <ActionButton onClick={() => router.push(nextPath)} variant="accent" className="mt-4">
+        <Button onClick={() => router.push(nextPath)} variant="primary" className="mt-4">
           Continue
-        </ActionButton>
+        </Button>
       </section>
     );
   }
@@ -90,9 +90,9 @@ function TestAuthPageContent() {
           />
         </label>
 
-        <ActionButton type="submit" disabled={submitting || !email} variant="accent">
+        <Button type="submit" disabled={submitting || !email} variant="primary">
           {submitting ? "Signing in..." : "Sign in with test auth"}
-        </ActionButton>
+        </Button>
       </form>
 
       {error ? <p className="mt-4 text-sm text-rose-300">{error}</p> : null}

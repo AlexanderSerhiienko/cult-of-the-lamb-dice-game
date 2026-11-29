@@ -1,4 +1,4 @@
-import { HeaderActionButton } from "@/components/ui/header-action-button";
+import { Button } from "@/components/ui/button";
 
 type OnlineHeaderActionsProps = {
   onLeaveMatch: () => void;
@@ -7,10 +7,8 @@ type OnlineHeaderActionsProps = {
 
 export function OnlineHeaderActions({ onLeaveMatch, isLeaving }: OnlineHeaderActionsProps) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <HeaderActionButton onClick={onLeaveMatch} disabled={isLeaving}>
-        {isLeaving ? "Leaving..." : "Leave match"}
-      </HeaderActionButton>
-    </div>
+    <Button size="sm" onClick={onLeaveMatch} disabled={isLeaving}>
+      {isLeaving ? "Leaving..." : "Leave match"}
+    </Button>
   );
 }

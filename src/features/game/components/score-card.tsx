@@ -1,4 +1,4 @@
-import { SectionCard } from "@/components/ui/section-card";
+import { Panel } from "@/components/ui/panel";
 import { PLAYER } from "@/features/game/core/types";
 import type { Player } from "@/features/game/core/types";
 
@@ -15,7 +15,7 @@ const valueToneClass = {
 
 export function ScoreCard({ label, value, tone }: ScoreCardProps) {
   return (
-    <SectionCard className="text-center">
+    <Panel className="w-full text-center">
       <p className="text-xs uppercase tracking-[0.16em] text-slate-400">{label}</p>
       <p
         key={`${label}-${value}`}
@@ -23,6 +23,6 @@ export function ScoreCard({ label, value, tone }: ScoreCardProps) {
       >
         {value}
       </p>
-    </SectionCard>
+    </Panel>
   );
 }

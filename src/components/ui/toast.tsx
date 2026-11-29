@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { cx } from "@/lib/cx";
 
 type ToastProps = {
   eventKey: number;
@@ -9,7 +10,7 @@ type ToastProps = {
   className?: string;
 };
 
-export function Toast({ eventKey, message, durationMs = 1400, className = "" }: ToastProps) {
+export function Toast({ eventKey, message, durationMs = 1400, className }: ToastProps) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -37,7 +38,11 @@ export function Toast({ eventKey, message, durationMs = 1400, className = "" }: 
 
   return (
     <div
-      className={`fixed right-6 top-20 z-50 rounded-lg border border-emerald-400/40 bg-emerald-500/20 px-3 py-2 text-xs font-semibold text-emerald-200 shadow-lg backdrop-blur ${className}`}
+      role="status"
+      className={cx(
+        "fixed top-[max(16px,env(safe-area-inset-top))] left-1/2 z-50 -translate-x-1/2 border-[1.5px] border-l-[6px] border-bone border-l-red bg-plate px-4 py-2 text-[15px] whitespace-nowrap italic md:top-8",
+        className,
+      )}
     >
       {message}
     </div>

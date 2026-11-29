@@ -1,5 +1,5 @@
 import type { DieValue } from "@/features/game/core/types";
-import { SectionCard } from "@/components/ui/section-card";
+import { Panel } from "@/components/ui/panel";
 import { DiceFace } from "@/features/game/components/dice-face";
 import { DiePlaceholder } from "@/features/game/components/die-placeholder";
 
@@ -11,7 +11,7 @@ type CurrentDieCardProps = {
 
 export function CurrentDieCard({ label, dieValue, isActiveTurn }: CurrentDieCardProps) {
   return (
-    <SectionCard className={isActiveTurn ? "animate-turn-pulse" : ""}>
+    <Panel className={isActiveTurn ? "w-full animate-turn-pulse" : "w-full"}>
       <p className="text-center text-xs uppercase tracking-[0.16em] text-slate-400">{label}</p>
       <div className="mt-4 flex min-h-14 items-center justify-center">
         {dieValue ? (
@@ -20,6 +20,6 @@ export function CurrentDieCard({ label, dieValue, isActiveTurn }: CurrentDieCard
           <DiePlaceholder />
         )}
       </div>
-    </SectionCard>
+    </Panel>
   );
 }

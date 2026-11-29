@@ -3,7 +3,7 @@
 import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ActionButton } from "@/components/ui/action-button";
+import { Button } from "@/components/ui/button";
 import { fetchRoom, leaveRoom, startMatch, type RoomApiSnapshot } from "@/features/online/api";
 import { buildRoomInviteLink } from "@/features/online/invite-link";
 
@@ -174,22 +174,12 @@ export default function OnlineRoomLobbyPage() {
     <section className="mx-auto max-w-2xl rounded-xl border border-slate-800 bg-slate-900/60 p-6">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-xl font-semibold text-slate-100">Room {room.room.code}</h1>
-        <ActionButton
-          onClick={handleCopyCode}
-          variant="neutral"
-          size="sm"
-          className="uppercase tracking-[0.16em]"
-        >
+        <Button onClick={handleCopyCode} size="sm">
           {copyButtonLabel}
-        </ActionButton>
-        <ActionButton
-          onClick={handleCopyLink}
-          variant="neutral"
-          size="sm"
-          className="uppercase tracking-[0.16em]"
-        >
+        </Button>
+        <Button onClick={handleCopyLink} size="sm">
           {copyLinkButtonLabel}
-        </ActionButton>
+        </Button>
       </div>
       <p className="mt-2 text-sm text-slate-400">
         Send the invite link or the code to another player.
@@ -219,12 +209,12 @@ export default function OnlineRoomLobbyPage() {
       </ul>
 
       <div className="mt-6 flex flex-wrap gap-3">
-        <ActionButton onClick={handleStart} disabled={!canStart} variant="accent">
+        <Button onClick={handleStart} disabled={!canStart} variant="primary">
           {startButtonLabel}
-        </ActionButton>
-        <ActionButton onClick={handleLeave} disabled={leaveDisabled} variant="neutral">
+        </Button>
+        <Button onClick={handleLeave} disabled={leaveDisabled}>
           {isLeaving ? "Leaving..." : "Leave room"}
-        </ActionButton>
+        </Button>
       </div>
 
       {error ? <p className="mt-4 text-sm text-rose-300">{error}</p> : null}

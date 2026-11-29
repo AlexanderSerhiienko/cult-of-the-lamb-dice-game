@@ -1,24 +1,32 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { IM_Fell_English, Pirata_One } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { AppShell } from "@/components/layout/app-shell";
 import { AuthSessionProvider } from "@/components/providers/auth-session-provider";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const displayFont = Pirata_One({
+  variable: "--font-pirata-one",
+  weight: "400",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const bodyFont = IM_Fell_English({
+  variable: "--font-im-fell",
+  weight: "400",
+  style: ["normal", "italic"],
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "Cult of the Lamb Dice Game",
-  description: "Knucklebones-inspired web game MVP",
+  title: "Knucklebones",
+  description: "A dice duel: match to multiply, mirror to destroy.",
+};
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#14110e",
 };
 
 export default function RootLayout({
@@ -27,8 +35,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+    <html lang="en" className={`${displayFont.variable} ${bodyFont.variable}`}>
+      <body className="antialiased">
         <AuthSessionProvider>
           <AppShell>{children}</AppShell>
         </AuthSessionProvider>

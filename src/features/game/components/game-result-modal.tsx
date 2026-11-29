@@ -1,7 +1,6 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { Modal } from "@/components/ui/modal";
-import { ActionButton } from "@/components/ui/action-button";
+import { Button } from "@/components/ui/button";
 
 type GameResultModalProps = {
   isOpen: boolean;
@@ -31,11 +30,7 @@ export function GameResultModal({
   details,
 }: GameResultModalProps) {
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      contentClassName="max-w-sm border-violet-500/40 animate-modal-pop"
-    >
+    <Modal isOpen={isOpen} onClose={onClose}>
       <h2 className="text-xl font-bold text-violet-200">{resultText}</h2>
       <p className="mt-2 text-sm text-slate-300">
         Final score: {playerScore} - {botScore}
@@ -43,31 +38,19 @@ export function GameResultModal({
       {details ? <div className="mt-4">{details}</div> : null}
       <div className="mt-4 space-y-3">
         {actionHref ? (
-          <Link
-            href={actionHref}
-            className="block w-full rounded-md bg-violet-400 px-4 py-2.5 text-center text-base font-semibold text-slate-950 transition hover:bg-violet-300"
-          >
+          <Button href={actionHref} variant="primary" fullWidth>
             {actionLabel}
-          </Link>
+          </Button>
         ) : (
-          <ActionButton
-            onClick={onRematch}
-            variant="menu"
-            size="md"
-            fullWidth
-            className="text-base"
-          >
+          <Button onClick={onRematch} variant="primary" fullWidth>
             {actionLabel}
-          </ActionButton>
+          </Button>
         )}
 
         {secondaryActionHref ? (
-          <Link
-            href={secondaryActionHref}
-            className="block w-full rounded-md border border-slate-600 bg-slate-900 px-4 py-2.5 text-center text-sm font-semibold text-slate-100 transition hover:bg-slate-800"
-          >
+          <Button href={secondaryActionHref} fullWidth>
             {secondaryActionLabel}
-          </Link>
+          </Button>
         ) : null}
       </div>
     </Modal>

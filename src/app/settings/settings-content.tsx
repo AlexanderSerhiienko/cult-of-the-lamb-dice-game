@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { PagePanel } from "@/components/layout/page-panel";
 import { Toast } from "@/components/ui/toast";
-import { ActionButton } from "@/components/ui/action-button";
+import { Button } from "@/components/ui/button";
 import { BOT_DIFFICULTY } from "@/features/game/core/types";
 import { useGameStore } from "@/features/game/store/use-game-store";
 import type { BotDifficulty } from "@/features/game/core/types";
@@ -104,13 +104,13 @@ export default function SettingsContent() {
                   Enable gameplay sounds for actions and results.
                 </p>
               </div>
-              <ActionButton
+              <Button
                 onClick={handleSoundToggle}
-                variant={soundEnabled ? "accent" : "neutral"}
+                variant={soundEnabled ? "primary" : "secondary"}
                 size="sm"
               >
                 {soundEnabled ? "On" : "Off"}
-              </ActionButton>
+              </Button>
             </div>
           </div>
         </div>
