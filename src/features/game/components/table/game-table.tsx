@@ -18,6 +18,8 @@ export type TableSeat = SeatView & {
   board: Board;
   /** Accessible name of the board; columns are "<title> column N". */
   boardTitle: string;
+  /** Column the opponent is looking at while it thinks (the bot "weighs" its move). */
+  scanColumn?: ColumnIndex | null;
 };
 
 export type TableSeatId = "me" | "opponent";
@@ -129,6 +131,7 @@ export function GameTable({
         side="top"
         placement={boardPlacementFor("opponent")}
         doom={doomFor("opponent")}
+        scanColumn={opponent.scanColumn ?? null}
         className="[grid-area:opp-board] lg:mt-10 lg:self-start"
       />
 
@@ -147,6 +150,7 @@ export function GameTable({
         side="bottom"
         placement={boardPlacementFor("me")}
         doom={doomFor("me")}
+        scanColumn={me.scanColumn ?? null}
         className="[grid-area:me-board] lg:mt-10 lg:self-start"
       />
       <PlayerBar {...me} className="[grid-area:me-bar] lg:mx-4 lg:mb-[22px] lg:self-end xl:mx-11" />

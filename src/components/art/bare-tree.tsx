@@ -8,7 +8,12 @@ type BareTreeProps = {
 export function BareTree({ className }: BareTreeProps) {
   return (
     <svg viewBox="0 0 260 344" aria-hidden focusable="false" className={className}>
-      <g fill="none" strokeLinecap="round" className="stroke-bone">
+      {/* Sways from the foot of the trunk. */}
+      <g
+        fill="none"
+        strokeLinecap="round"
+        className="animate-sway stroke-bone [transform-box:fill-box] [transform-origin:50%_100%]"
+      >
         {BARE_TREE_BRANCHES.map(([path, width]) => (
           <path key={path} d={path} strokeWidth={width} />
         ))}

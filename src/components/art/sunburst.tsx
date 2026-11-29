@@ -5,6 +5,8 @@ type SunburstProps = {
   faded?: boolean;
   /** Slow rotation while searching or joining (stops under reduced motion). */
   spinning?: boolean;
+  /** A barely visible turn, so the idle sun is not frozen (stops under reduced motion). */
+  drifting?: boolean;
   className?: string;
 };
 
@@ -23,7 +25,12 @@ const RAYS = Array.from({ length: RAY_COUNT }, (_, index) => {
 });
 
 /** Alternating long and short rays around a die (viewBox 260x260, rays start at 88). */
-export function Sunburst({ faded = false, spinning = false, className }: SunburstProps) {
+export function Sunburst({
+  faded = false,
+  spinning = false,
+  drifting = false,
+  className,
+}: SunburstProps) {
   return (
     <svg
       viewBox="0 0 260 260"
@@ -33,6 +40,7 @@ export function Sunburst({ faded = false, spinning = false, className }: Sunburs
         "absolute inset-0 size-full",
         faded && "opacity-30",
         spinning && "animate-spin-slow motion-reduce:animate-none",
+        drifting && !spinning && "animate-spin-drift motion-reduce:animate-none",
         className,
       )}
     >

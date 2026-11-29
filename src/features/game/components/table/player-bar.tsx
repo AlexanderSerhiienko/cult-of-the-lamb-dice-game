@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Chip } from "@/components/ui/chip";
+import { CountUp } from "@/components/ui/count-up";
 import type { DieValue } from "@/features/game/core/types";
 import { Die } from "@/features/game/components/die";
 import { cx } from "@/lib/cx";
@@ -73,8 +74,8 @@ export function PlayerBar({
         )}
       >
         <span className="text-[13px] lg:text-[15px]">Total</span>
-        <b key={total} className="animate-score-pop font-disp text-[38px] font-normal lg:text-6xl">
-          {total}
+        <b className="font-disp text-[38px] font-normal lg:text-6xl">
+          <CountUp value={total} />
         </b>
       </div>
     </div>

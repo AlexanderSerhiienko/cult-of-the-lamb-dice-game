@@ -134,7 +134,7 @@ describe("GamePageContent", () => {
         expect(store.getState().currentRoll).toBe(5);
         expect(store.getState().seat2Board.some((column) => column.length === 1)).toBe(true);
       },
-      { timeout: 1_000 },
+      { timeout: 2_000 },
     );
   });
 

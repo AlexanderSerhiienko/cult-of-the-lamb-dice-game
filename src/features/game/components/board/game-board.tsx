@@ -25,6 +25,8 @@ type GameBoardProps = {
   placement: BoardPlacement | null;
   /** Set on the other board while a placement is previewed: dice that would be destroyed. */
   doom: { column: ColumnIndex; value: DieValue; loss: number } | null;
+  /** Column being weighed by a thinking opponent; drawn as a soft red sweep. */
+  scanColumn?: ColumnIndex | null;
   className?: string;
 };
 
@@ -33,7 +35,15 @@ const COLUMN_CAPACITY = 3;
 
 function noop() {}
 
-export function GameBoard({ title, board, side, placement, doom, className }: GameBoardProps) {
+export function GameBoard({
+  title,
+  board,
+  side,
+  placement,
+  doom,
+  scanColumn = null,
+  className,
+}: GameBoardProps) {
   const animations = useBoardSlotAnimations(board);
 
   return (
@@ -68,6 +78,7 @@ export function GameBoard({ title, board, side, placement, doom, className }: Ga
                 : null
             }
             doom={doom?.column === columnIndex ? { value: doom.value, loss: doom.loss } : null}
+            isScanned={scanColumn === columnIndex}
             animations={animations}
             onSelect={placement?.onSelect ?? noop}
             onPreview={placement?.onPreview ?? noop}

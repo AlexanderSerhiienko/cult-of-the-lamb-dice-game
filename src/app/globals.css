@@ -30,6 +30,8 @@
   --color-die-edge: #0b0908;
   --color-burn: #2a1513;
   --color-column-top: #221c17;
+  /* Warm candle light washed over the page (ambient only, never on content). */
+  --color-candle: #d9913f;
 
   --font-disp: var(--font-pirata-one), serif;
   --font-body: var(--font-im-fell), serif;
@@ -43,6 +45,7 @@
   --shadow-die-matched: 3px 3px 0 var(--color-red), 0 0 0 1px rgb(236 227 204 / 0.35);
 
   --animate-spin-slow: spin 14s linear infinite;
+  --animate-spin-drift: spin 120s linear infinite;
 }
 
 :root {
@@ -277,115 +280,300 @@
   }
 }
 
-@keyframes roll-reveal {
+/* ---------------------------------------------------------------------------------------------
+ * Motion. Everything that moves is one of the `animate-*` classes below, so the OS "reduce
+ * motion" setting and the in-app one (<html data-reduce-motion>) can stop all of it in one place.
+ * ------------------------------------------------------------------------------------------- */
+
+/* A rolled die tumbles into the tray. */
+@keyframes die-roll {
   0% {
-    transform: translateY(-16px) scale(0.92) rotate(-8deg);
     opacity: 0;
+    transform: translateY(-38%) rotate(-210deg) scale(0.55);
   }
-  58% {
-    transform: translateY(1px) scale(1.03) rotate(2deg);
+  55% {
     opacity: 1;
+    transform: translateY(6%) rotate(12deg) scale(1.08);
+  }
+  78% {
+    transform: translateY(-3%) rotate(-4deg) scale(0.98);
   }
   100% {
-    transform: translateY(0) scale(1) rotate(0deg);
-    opacity: 1;
+    transform: none;
   }
 }
 
+/* A placed die drops into its slot and bounces once. */
+@keyframes die-land {
+  0% {
+    transform: translateY(-55%) scale(1.18);
+    filter: brightness(1.35);
+  }
+  50% {
+    transform: translateY(4%) scale(0.94, 1.04);
+    filter: brightness(1.1);
+  }
+  72% {
+    transform: translateY(-3%) scale(1.02, 0.98);
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+
+/* A destroyed die flashes red, shudders and sinks away. */
+@keyframes die-break {
+  0% {
+    opacity: 1;
+    transform: none;
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  18% {
+    transform: translateX(-6%) rotate(-6deg) scale(1.06);
+    filter: brightness(1.6) drop-shadow(0 0 14px var(--color-red));
+  }
+  34% {
+    transform: translateX(6%) rotate(5deg) scale(1.04);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-3%) rotate(-2deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(18%) rotate(18deg) scale(0.4);
+    filter: brightness(0.6) drop-shadow(0 0 0 transparent);
+  }
+}
+
+/* Splinters thrown out of a destroyed die; each one sets --dx, --dy and --spin. */
+@keyframes splinter {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--spin));
+  }
+}
+
+/* A total that changed swells for a moment. */
 @keyframes score-pop {
   0% {
     transform: scale(1);
-    filter: brightness(1) saturate(1);
   }
-  42% {
-    transform: scale(1.09);
-    filter: brightness(1.16) saturate(1.08);
-  }
-  100% {
-    transform: scale(1);
-    filter: brightness(1) saturate(1);
-  }
-}
-
-@keyframes slot-impact {
-  0% {
-    transform: scale(0.94);
-    filter: brightness(1.2);
-  }
-  55% {
-    transform: scale(1.03);
-    filter: brightness(1.08);
+  40% {
+    transform: scale(1.18);
+    color: var(--color-lite);
   }
   100% {
     transform: scale(1);
-    filter: brightness(1);
-  }
-}
-
-@keyframes die-remove {
-  0% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(0.65) translateY(-8px);
   }
 }
 
 @keyframes modal-pop {
   0% {
     opacity: 0;
-    transform: translateY(6px) scale(0.975);
+    transform: translateY(10px) scale(0.96);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: none;
+  }
+}
+
+/* Each screen rises softly into place. */
+@keyframes screen-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The tree leans with a slow wind. */
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-0.6deg);
+  }
+  50% {
+    transform: rotate(0.9deg);
+  }
+}
+
+/* Uneven candle flicker for the warm light over the page. */
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  12% {
+    opacity: 1;
+  }
+  19% {
+    opacity: 0.7;
+  }
+  33% {
+    opacity: 0.95;
+  }
+  47% {
+    opacity: 0.78;
+  }
+  61% {
+    opacity: 1;
+  }
+  74% {
+    opacity: 0.82;
+  }
+  88% {
+    opacity: 0.96;
+  }
+}
+
+/* A crow crosses the top of the page now and then: most of the cycle it waits off screen. */
+@keyframes crow-flight {
+  0% {
+    transform: translate(-10vw, 0);
+  }
+  22% {
+    transform: translate(55vw, -3vh);
+  }
+  40%,
+  100% {
+    transform: translate(115vw, 2vh);
+  }
+}
+
+@keyframes wing-flap {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(-0.4);
+  }
+}
+
+/* "Your turn" and other live chips glow like an ember. */
+@keyframes ember {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  50% {
+    box-shadow: 0 0 12px 1px rgb(200 28 32 / 0.55);
+  }
+}
+
+/* The bot running its eye over a column before it moves. */
+@keyframes column-scan {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
   }
 }
 
 .animate-roll-reveal {
-  animation: roll-reveal 340ms cubic-bezier(0.2, 0.75, 0.2, 1);
-  transform-origin: center;
-}
-
-.animate-score-pop {
-  animation: score-pop 320ms cubic-bezier(0.2, 0.75, 0.2, 1);
+  animation: die-roll 520ms cubic-bezier(0.2, 0.8, 0.25, 1);
   transform-origin: center;
 }
 
 .animate-slot-impact {
-  animation: slot-impact 240ms cubic-bezier(0.2, 0.75, 0.2, 1);
+  animation: die-land 380ms cubic-bezier(0.25, 0.9, 0.3, 1);
 }
 
 .animate-die-remove {
-  animation: die-remove 260ms cubic-bezier(0.3, 0, 0.7, 0.2) forwards;
+  animation: die-break 520ms cubic-bezier(0.4, 0, 0.6, 1) forwards;
 }
 
-.animate-modal-pop {
-  animation: modal-pop 260ms cubic-bezier(0.2, 0.75, 0.2, 1);
+.animate-splinter {
+  animation: splinter 520ms cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
+
+.animate-score-pop {
+  animation: score-pop 380ms cubic-bezier(0.2, 0.75, 0.2, 1);
   transform-origin: center;
 }
 
-/* The OS setting and the in-app "Reduce motion" setting (data-reduce-motion on <html>) stop the same animations. */
+.animate-modal-pop {
+  animation: modal-pop 300ms cubic-bezier(0.2, 0.75, 0.2, 1);
+  transform-origin: center;
+}
+
+.animate-screen-in {
+  animation: screen-in 280ms cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+.animate-sway {
+  animation: sway 9s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
+.animate-flicker {
+  animation: flicker 6.5s linear infinite;
+}
+
+.animate-crow {
+  animation: crow-flight 34s linear 6s infinite both;
+}
+
+.animate-wing {
+  animation: wing-flap 420ms ease-in-out infinite;
+  transform-origin: 50% 60%;
+}
+
+.animate-ember {
+  animation: ember 2.4s ease-in-out infinite;
+}
+
+.animate-column-scan {
+  animation: column-scan 340ms ease-out infinite;
+}
+
+/*
+ * Score totals count up to the new value (CSS only: the number is a registered integer property
+ * shown through a counter). The real number stays in the DOM for screen readers and tests.
+ */
+@property --count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.count-up {
+  counter-reset: count var(--count);
+  transition: --count 420ms cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+.count-up::after {
+  content: counter(count);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-roll-reveal,
-  .animate-score-pop,
-  .animate-slot-impact,
-  .animate-die-remove,
-  .animate-modal-pop {
+  [class*="animate-"] {
     animation: none;
+  }
+
+  .count-up {
+    transition: none;
   }
 }
 
-:root[data-reduce-motion]
-  :is(
-    .animate-roll-reveal,
-    .animate-score-pop,
-    .animate-slot-impact,
-    .animate-die-remove,
-    .animate-modal-pop,
-    .animate-spin-slow
-  ) {
+:root[data-reduce-motion] [class*="animate-"] {
   animation: none;
+}
+
+:root[data-reduce-motion] .count-up {
+  transition: none;
 }

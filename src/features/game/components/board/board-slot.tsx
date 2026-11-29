@@ -1,5 +1,6 @@
 import type { DieValue } from "@/features/game/core/types";
 import { Die, type DieTone } from "@/features/game/components/die";
+import { Splinters } from "@/features/game/components/board/splinters";
 import { cx } from "@/lib/cx";
 
 type BoardSlotProps = {
@@ -30,7 +31,7 @@ export function BoardSlot({
   return (
     <span
       className={cx(
-        "grid size-(--slot) place-items-center md:border-[1.5px] md:border-dashed md:border-line-dim",
+        "relative grid size-(--slot) place-items-center md:border-[1.5px] md:border-dashed md:border-line-dim",
         isImpact && "animate-slot-impact",
       )}
       onAnimationEnd={(event) => {
@@ -42,12 +43,15 @@ export function BoardSlot({
       {value !== undefined ? (
         <Die value={value} tone={tone} dimmed={dimmed} />
       ) : removedValue !== undefined ? (
-        <Die
-          value={removedValue}
-          tone="burned"
-          className="animate-die-remove"
-          onAnimationEnd={() => onRemovedEnd(slotKey)}
-        />
+        <>
+          <Die
+            value={removedValue}
+            tone="burned"
+            className="animate-die-remove"
+            onAnimationEnd={() => onRemovedEnd(slotKey)}
+          />
+          <Splinters />
+        </>
       ) : ghostValue !== null ? (
         <Die value={ghostValue} tone="ghost" />
       ) : null}

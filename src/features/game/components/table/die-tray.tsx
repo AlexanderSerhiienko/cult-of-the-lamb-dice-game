@@ -13,17 +13,26 @@ export type TrayView = {
   caption: string;
   /** Desktop hint under the die: "Choose a column", "Bot is thinking...". */
   hint: string;
+  /** The opponent is about to roll (the bot thinking): the empty tray's sun turns. */
+  awaitingRoll?: boolean;
   timer?: { secondsLeft: number; totalSeconds: number } | null;
 };
 
-export function DieTray({ die, rolledByOpponent, caption, hint, timer }: TrayView) {
+export function DieTray({
+  die,
+  rolledByOpponent,
+  caption,
+  hint,
+  awaitingRoll = false,
+  timer,
+}: TrayView) {
   const showDieOnPhone = die !== null && !rolledByOpponent;
 
   return (
     <div className="flex flex-col items-center gap-1">
       <span className="hidden text-xl lg:block">{caption}</span>
       <div className="relative grid size-[110px] place-items-center lg:size-[260px]">
-        <Sunburst faded={die === null} />
+        <Sunburst faded={die === null} spinning={awaitingRoll && die === null} />
         {timer ? <TurnTimerRing {...timer} /> : null}
         <span className="relative z-[1] grid place-items-center">
           {die !== null ? (

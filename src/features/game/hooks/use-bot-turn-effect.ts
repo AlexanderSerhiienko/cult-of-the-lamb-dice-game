@@ -15,7 +15,7 @@ export function useBotTurnEffect({
   phase,
   botMove,
   enabled = true,
-  delayMs = 450,
+  delayMs = 1100,
 }: UseBotTurnEffectParams) {
   useEffect(() => {
     if (!enabled || phase !== GAME_PHASE.BOT_TURN) {

@@ -11,7 +11,7 @@ export function HomeHero() {
         Match dice to multiply. Mirror them to destroy.
       </p>
       <div className="relative order-first grid size-[108px] place-items-center md:order-none md:mt-4 md:size-[250px]">
-        <Sunburst />
+        <Sunburst drifting />
         <span className="relative">
           <Die value={6} size="tray" />
         </span>

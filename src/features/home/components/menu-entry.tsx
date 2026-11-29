@@ -15,7 +15,7 @@ type MenuEntryProps = {
 };
 
 const ENTRY_CLASS =
-  "menu-entry h-[60px] w-full cursor-pointer border-[1.5px] border-line-calm bg-plate-calm px-3.5 text-left transition-colors hover:border-red md:h-[158px] md:w-[300px] md:border-2 md:border-bone md:bg-plate md:px-[22px] md:py-5 md:hatch-shadow md:hover:border-red md:hover:hatch-shadow-red";
+  "menu-entry h-[60px] w-full cursor-pointer border-[1.5px] border-line-calm bg-plate-calm px-3.5 text-left transition-[border-color,translate] duration-200 hover:border-red md:h-[158px] md:w-[300px] md:border-2 md:border-bone md:bg-plate md:px-[22px] md:py-5 md:hatch-shadow md:hover:-translate-y-1 md:hover:border-red md:hover:hatch-shadow-red";
 
 export function MenuEntry({ title, description, href, needsSignIn = false }: MenuEntryProps) {
   const descriptionId = useId();

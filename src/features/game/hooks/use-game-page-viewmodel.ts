@@ -8,6 +8,7 @@ import type { MatchOutcome } from "@/features/game/components/result-art";
 import type { TablePlacement, TableSeat } from "@/features/game/components/table/game-table";
 import type { ModeView } from "@/features/game/components/table/mode-label";
 import type { TrayView } from "@/features/game/components/table/die-tray";
+import { useColumnScan } from "@/features/game/hooks/use-column-scan";
 import { useGameStore } from "@/features/game/store/use-game-store";
 
 export const DIFFICULTY_LABEL: Record<BotDifficulty, string> = {
@@ -53,6 +54,8 @@ export function useGamePageViewModel() {
   const isSeat2Turn = phase === GAME_PHASE.BOT_TURN;
   const isBotThinking = !isLocal && isSeat2Turn;
 
+  const scanColumn = useColumnScan(isBotThinking, getAvailableColumns(seat2Board));
+
   const signedInName = session?.user?.name ?? null;
   const seat1Name = isLocal ? "Player 1" : (signedInName ?? "You");
   const seat2Name = isLocal ? "Player 2" : "Bot";
@@ -82,12 +85,14 @@ export function useGamePageViewModel() {
     total: seatScores.seat2,
     board: seat2Board,
     boardTitle: isLocal ? "Player 2 board" : "Bot board",
+    scanColumn,
   };
 
   const tray: TrayView = {
     die: isSeat1Turn || isSeat2Turn ? currentRoll : null,
     rolledByOpponent: isBotThinking,
-    caption: isLocal ? `${activeName} rolled` : isSeat1Turn ? "You rolled" : "Bot rolled",
+    caption: isLocal ? `${activeName} rolled` : isSeat1Turn ? "You rolled" : "Bot's turn",
+    awaitingRoll: isBotThinking,
     hint: isBotThinking ? "Bot is thinking..." : "Choose a column",
   };
 
