@@ -13,9 +13,8 @@
 Knucklebones is a short game of luck and nerve: roll a die, put it in one of your three columns, stack equal dice
 to multiply them, and drop a matching die across the table to smash your opponent's.
 
-This is an independent remake of the dice game from _Cult of the Lamb_, with its own look: an ink-and-bone
-"Folk-Horror Night" design drawn for this project. It is a fan project, not affiliated with or endorsed by
-Massive Monster or Devolver Digital, and uses none of the original game's art or characters.
+A fan remake of the dice game from _Cult of the Lamb_ with its own art. Not affiliated with or endorsed by
+Massive Monster or Devolver Digital.
 
 ## Screenshots
 
@@ -53,19 +52,6 @@ Each player has a 3×3 board. On your turn you roll one die (1–6) and place it
   `[4, 1, 4] = 17`, `[6, 6] = 24`, `[3, 3, 3] = 27`.
 - **Mirror to destroy.** Placing a value removes every die of that value from the opponent's column opposite.
 - **End.** When either board is full, the higher total wins.
-
-## Design
-
-The look is called **Folk-Horror Night**: bone-white ink on dark paper, one red that always means "act here", a
-blackletter for names and numbers, and an old-style serif for everything else. Desktop gets the decorated version
-(double page frame, hatched shadows, sunburst, bare tree); the phone stays calm with thin outlines.
-
-The table is quietly alive: dice tumble into the tray, land with a bounce, and burst into splinters when destroyed;
-totals count up; candle light flickers over the page and a crow crosses it now and then. All of it stops under
-Reduce motion (the system setting or the one in the game).
-
-Mockups for every screen and state, the theme and the rules are in
-[`docs/design/folk-horror-night`](docs/design/folk-horror-night/).
 
 ## How it is built
 
