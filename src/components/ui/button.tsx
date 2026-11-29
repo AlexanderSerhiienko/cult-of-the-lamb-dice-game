@@ -3,7 +3,8 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cx } from "@/lib/cx";
 
 export type ButtonVariant = "primary" | "secondary" | "quiet";
-export type ButtonSize = "md" | "sm";
+/** `banner`: full size on the phone, small on desktop (an action inside a status banner). */
+export type ButtonSize = "md" | "sm" | "banner";
 
 type ButtonProps = {
   children: ReactNode;
@@ -27,6 +28,7 @@ const BASE_CLASS =
 const SIZE_CLASS: Record<ButtonSize, string> = {
   md: "h-[50px] px-5 text-[19px] tracking-[0.01em] md:h-[52px] md:px-7 md:text-2xl md:tracking-[0.04em]",
   sm: "h-[38px] px-3 text-base md:h-10 md:px-4 md:text-[19px] md:tracking-[0.04em]",
+  banner: "h-[50px] px-5 text-[19px] tracking-[0.01em] md:h-10 md:px-4 md:tracking-[0.04em]",
 };
 
 const FRAME_CLASS = "border-[1.5px] font-body md:border-2 md:font-disp";
@@ -34,6 +36,7 @@ const FRAME_CLASS = "border-[1.5px] font-body md:border-2 md:font-disp";
 const SHADOW_CLASS: Record<ButtonSize, string> = {
   md: "md:shadow-offset",
   sm: "md:shadow-offset-sm",
+  banner: "md:shadow-offset-sm",
 };
 
 const PRESS_CLASS =

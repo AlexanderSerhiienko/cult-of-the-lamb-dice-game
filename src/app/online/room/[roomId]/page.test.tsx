@@ -85,11 +85,35 @@ describe("OnlineRoomLobbyPage", () => {
       },
     });
 
-    expect(await screen.findByRole("heading", { name: "Room ABC123" })).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: "Room code A B C 1 2 3" })).toBeInTheDocument();
     expect(screen.getByText("Alex (host)")).toBeInTheDocument();
     expect(screen.getByText("Sam")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Start match" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Copy code" })).toBeInTheDocument();
+    expect(screen.getByText("Both players are here. The host can start.")).toBeInTheDocument();
+    expect(screen.getByText("You")).toBeInTheDocument();
+  });
+
+  it("shows an empty seat while waiting for the second player", async () => {
+    const [host] = createRoomSnapshot().members;
+    mockFetchRoom.mockResolvedValue(createRoomSnapshot({ members: [host] }));
+
+    renderWithProviders(<OnlineRoomLobbyPage />, {
+      pathname: "/online/room/room-1",
+      params: { roomId: "room-1" },
+      session: {
+        status: "authenticated",
+        data: {
+          expires: "2099-01-01T00:00:00.000Z",
+          user: { id: "user-1", name: "Alex", email: "alex@example.com" },
+        },
+      },
+    });
+
+    expect(await screen.findByText("Players · 1 / 2")).toBeInTheDocument();
+    expect(screen.getByText("Waiting for a player...")).toBeInTheDocument();
+    expect(screen.getByText("Share the code or the invite link.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start match" })).toBeDisabled();
   });
 
   it("keeps start disabled for a non-host player", async () => {
@@ -107,7 +131,7 @@ describe("OnlineRoomLobbyPage", () => {
       },
     });
 
-    expect(await screen.findByRole("heading", { name: "Room ABC123" })).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: "Room code A B C 1 2 3" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Start match" })).toBeDisabled();
   });
 

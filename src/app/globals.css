@@ -7,6 +7,9 @@
  * from `md` up it is decorated (page frame, hatched offset shadows).
  */
 @theme {
+  /* Wide desktop: room for the corner tree beside two-panel screens (panels start at ~280px). */
+  --breakpoint-wide: 87.5rem;
+
   --color-soot: #14110e;
   --color-pit: #090706;
   --color-plate: #1d1814;

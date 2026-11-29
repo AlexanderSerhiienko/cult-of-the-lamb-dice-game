@@ -13,6 +13,8 @@ type ScreenLayoutProps = {
   backHref?: string | null;
   /** Rank and MMR in the account badge; off on ranked screens, which show them already. */
   accountShowsRank?: boolean;
+  /** Hide the account corner, e.g. when the page itself asks the player to sign in. */
+  showAccount?: boolean;
   /** Primary actions: at the bottom of the phone screen, centred under the content on desktop. */
   actions?: ReactNode;
   children?: ReactNode;
@@ -26,6 +28,7 @@ export function ScreenLayout({
   lead,
   backHref = "/",
   accountShowsRank = true,
+  showAccount = true,
   actions,
   children,
   contentClassName,
@@ -42,9 +45,11 @@ export function ScreenLayout({
         )}
       </div>
 
-      <div className="hidden items-center justify-end [grid-area:account] md:flex md:px-5">
-        <AccountBadge showRank={accountShowsRank} />
-      </div>
+      {showAccount ? (
+        <div className="hidden items-center justify-end [grid-area:account] md:flex md:px-5">
+          <AccountBadge showRank={accountShowsRank} />
+        </div>
+      ) : null}
 
       <h1
         className={cx(
@@ -76,7 +81,7 @@ export function ScreenLayout({
         </div>
       ) : null}
 
-      <BareTree className="pointer-events-none absolute bottom-[18px] left-2.5 -z-10 hidden h-[251px] w-[190px] lg:block" />
+      <BareTree className="pointer-events-none absolute bottom-[18px] left-2.5 -z-10 hidden h-[251px] w-[190px] wide:block" />
     </div>
   );
 }

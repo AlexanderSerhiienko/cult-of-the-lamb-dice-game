@@ -1,89 +1,85 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { useSession } from "next-auth/react";
-import { PagePanel } from "@/components/layout/page-panel";
+import { SignInNotice } from "@/components/auth/sign-in-notice";
+import { ScreenLayout } from "@/components/layout/screen-layout";
+import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
-import { createRoom, joinRoom } from "@/features/online/api";
+import { Panel } from "@/components/ui/panel";
+import { SectionTitle } from "@/components/ui/section-title";
+import { RoomCodeInput, ROOM_CODE_LENGTH } from "@/features/online/components/room-code";
+import { useOnlineEntry } from "@/features/online/hooks/use-online-entry";
+
+function getJoinHint(code: string) {
+  const missing = ROOM_CODE_LENGTH - code.length;
+  if (missing === ROOM_CODE_LENGTH) {
+    return "Enter the 6-character room code.";
+  }
+  return missing > 0
+    ? `${missing} more ${missing === 1 ? "character" : "characters"}.`
+    : "Ready to join.";
+}
+
+const PANEL_CLASS = "flex flex-col gap-3 md:gap-5";
+/* Keeps the two panels' buttons on one line on desktop, under content of different heights. */
+const PANEL_ACTION_CLASS = "md:mt-auto";
 
 export default function OnlineEntryPage() {
-  const router = useRouter();
   const { status } = useSession();
-  const [joinCode, setJoinCode] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  async function handleCreate() {
-    setError(null);
-    setLoading(true);
-    try {
-      const room = await createRoom();
-      router.push(`/online/room/${room.room.id}`);
-    } catch (createError) {
-      setError(createError instanceof Error ? createError.message : "Failed to create room");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleJoin() {
-    setError(null);
-    setLoading(true);
-    try {
-      const room = await joinRoom(joinCode.trim().toUpperCase());
-      router.push(`/online/room/${room.room.id}`);
-    } catch (joinError) {
-      setError(joinError instanceof Error ? joinError.message : "Failed to join room");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  if (status !== "authenticated") {
-    return (
-      <PagePanel
-        maxWidthClassName="max-w-xl"
-        panelClassName="rounded-xl border border-slate-800 bg-slate-900/60 p-6 pt-14 sm:pt-16"
-        backHref="/"
-      >
-        <h1 className="text-xl font-semibold text-slate-100">Online private rooms</h1>
-        <p className="mt-3 text-sm text-slate-400">Sign in first to create or join online rooms.</p>
-      </PagePanel>
-    );
-  }
+  const entry = useOnlineEntry();
+  const signedIn = status === "authenticated";
+  const locked = !signedIn || entry.busy;
 
   return (
-    <PagePanel
-      maxWidthClassName="max-w-xl"
-      panelClassName="rounded-xl border border-slate-800 bg-slate-900/60 p-6 pt-14 sm:pt-16"
-      backHref="/"
+    <ScreenLayout
+      title="Private PvP"
+      lead={signedIn ? "Play a friend in an online room." : undefined}
+      showAccount={signedIn}
+      contentClassName="md:w-full md:max-w-[560px] lg:max-w-[880px]"
     >
-      <h1 className="text-xl font-semibold text-slate-100">Online private rooms</h1>
-      <p className="mt-2 text-sm text-slate-400">
-        Create a room and send the invite link or code to a friend.
-      </p>
+      {!signedIn ? <SignInNotice message="Online rooms need an account." /> : null}
 
-      <div className="mt-5 flex flex-col gap-3">
-        <Button onClick={handleCreate} disabled={loading} variant="primary">
-          Create room
-        </Button>
+      <div className="grid w-full gap-3.5 lg:grid-cols-2 lg:gap-10">
+        <Panel disabled={!signedIn} className={PANEL_CLASS}>
+          <div className="flex flex-col gap-1.5 md:gap-3">
+            <SectionTitle>Create room</SectionTitle>
+            <p className="text-[15px] leading-snug text-bone-2 italic md:text-[17px]">
+              Get a 6-character code and invite a friend.
+            </p>
+          </div>
+          <div className={PANEL_ACTION_CLASS}>
+            <Button
+              variant="primary"
+              fullWidth
+              onClick={entry.create}
+              disabled={locked}
+              className="md:w-auto"
+            >
+              Create room
+            </Button>
+          </div>
+        </Panel>
 
-        <div className="flex gap-2">
-          <input
-            value={joinCode}
-            onChange={(event) => setJoinCode(event.target.value.toUpperCase())}
-            placeholder="ROOM CODE"
-            className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none"
-            maxLength={6}
-          />
-          <Button onClick={handleJoin} disabled={loading || joinCode.length !== 6}>
-            Join
-          </Button>
-        </div>
+        <Panel disabled={!signedIn} className={PANEL_CLASS}>
+          <SectionTitle>Join by code</SectionTitle>
+          <div className="flex flex-col gap-3">
+            <RoomCodeInput
+              value={entry.joinCode}
+              onChange={entry.setJoinCode}
+              onSubmit={entry.join}
+              disabled={!signedIn}
+            />
+            <p className="hidden text-[15px] text-bone-2 md:block">{getJoinHint(entry.joinCode)}</p>
+          </div>
+          <div className={PANEL_ACTION_CLASS}>
+            <Button fullWidth onClick={entry.join} disabled={!entry.canJoin} className="md:w-auto">
+              Join room
+            </Button>
+          </div>
+        </Panel>
       </div>
 
-      {error ? <p className="mt-4 text-sm text-rose-300">{error}</p> : null}
-    </PagePanel>
+      {entry.error ? <Banner>{entry.error}</Banner> : null}
+    </ScreenLayout>
   );
 }

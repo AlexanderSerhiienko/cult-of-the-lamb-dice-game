@@ -1,85 +1,65 @@
 "use client";
 
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
-import { signIn, useSession } from "next-auth/react";
-import { useEffect, useRef, useState } from "react";
-import { PagePanel } from "@/components/layout/page-panel";
+import { useParams } from "next/navigation";
+import { SignInButton } from "@/components/auth/sign-in-button";
+import { ScreenLayout } from "@/components/layout/screen-layout";
 import { Button } from "@/components/ui/button";
-import { joinRoom } from "@/features/online/api";
-import { isRoomCode, normalizeRoomCode } from "@/features/online/invite-link";
+import { InviteStatus } from "@/features/online/components/invite-status";
+import { useInviteJoin } from "@/features/online/hooks/use-invite-join";
 
-// Opened from an invite link (/online/join/ABC123): signs the player in if needed, then joins the room and moves
-// to its lobby. Already being in the room is fine: joining again just returns it.
 export default function JoinRoomByLinkPage() {
-  const router = useRouter();
   const params = useParams<{ code: string }>();
-  const { status } = useSession();
-  const code = normalizeRoomCode(typeof params.code === "string" ? params.code : "");
-  const validCode = isRoomCode(code);
-  const [error, setError] = useState<string | null>(null);
-  const attemptedRef = useRef(false);
-
-  useEffect(() => {
-    if (status !== "authenticated" || !validCode || attemptedRef.current) {
-      return;
-    }
-    attemptedRef.current = true;
-
-    void joinRoom(code)
-      .then((room) => {
-        router.replace(`/online/room/${room.room.id}`);
-      })
-      .catch((joinError: unknown) => {
-        setError(joinError instanceof Error ? joinError.message : "Failed to join room");
-      });
-  }, [code, router, status, validCode]);
-
-  let body;
-  if (!validCode) {
-    body = (
-      <p className="mt-3 text-sm text-rose-300">
-        This invite link is broken. Ask your friend for a new one.
-      </p>
-    );
-  } else if (status === "loading") {
-    body = <p className="mt-3 text-sm text-slate-400">Checking your account...</p>;
-  } else if (status !== "authenticated") {
-    body = (
-      <>
-        <p className="mt-3 text-sm text-slate-400">Sign in to join room {code}.</p>
-        <Button
-          className="mt-5"
-          onClick={() => signIn("google", { callbackUrl: `/online/join/${code}` })}
-          variant="primary"
-        >
-          Sign in with Google
-        </Button>
-      </>
-    );
-  } else if (error) {
-    body = (
-      <>
-        <p className="mt-3 text-sm text-rose-300">
-          Could not join room {code}: {error}.
-        </p>
-        <Link href="/online" className="mt-4 inline-block text-sm text-cyan-300 underline">
-          Create or join another room
-        </Link>
-      </>
-    );
-  } else {
-    body = <p className="mt-3 text-sm text-slate-400">Joining room {code}...</p>;
-  }
+  const { code, state, error } = useInviteJoin(typeof params.code === "string" ? params.code : "");
 
   return (
-    <PagePanel
-      maxWidthClassName="max-w-xl"
-      panelClassName="rounded-xl border border-slate-800 bg-slate-900/60 p-6 pt-14 sm:pt-16"
-      backHref="/"
-    >
-      <h1 className="text-xl font-semibold text-slate-100">Join a room</h1>
-      {body}
-    </PagePanel>
+    <ScreenLayout title="Join a room" backHref={null} showAccount={state !== "signed-out"}>
+      <InviteBody code={code} state={state} error={error} />
+    </ScreenLayout>
   );
+}
+
+function InviteBody({ code, state, error }: ReturnType<typeof useInviteJoin>) {
+  switch (state) {
+    case "broken":
+      return (
+        <InviteStatus
+          art="problem"
+          title="Broken link"
+          message="This invite link is broken. Ask your friend for a new one."
+          action={
+            <Button variant="primary" href="/" fullWidth>
+              Main menu
+            </Button>
+          }
+        />
+      );
+    case "checking":
+      return (
+        <InviteStatus art="invite" title="You are invited" message="Checking your account..." />
+      );
+    case "signed-out":
+      return (
+        <InviteStatus
+          art="invite"
+          title="You are invited"
+          message={`Sign in to join room ${code}.`}
+          action={<SignInButton variant="primary" fullWidth callbackUrl={`/online/join/${code}`} />}
+        />
+      );
+    case "error":
+      return (
+        <InviteStatus
+          art="problem"
+          title="Room unavailable"
+          message={`Could not join room ${code}: ${error}.`}
+          action={
+            <Button variant="primary" href="/online" fullWidth>
+              Create or join another room
+            </Button>
+          }
+        />
+      );
+    case "joining":
+      return <InviteStatus art="joining" title="Joining room..." message={`Room ${code}`} />;
+  }
 }

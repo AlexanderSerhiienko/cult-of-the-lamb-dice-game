@@ -33,7 +33,7 @@ const SIZE_CLASS: Record<DieSize, string> = {
   /* Fills its board slot. */
   slot: "size-[88%] rounded-lg border-2 p-[13%] md:size-[84%] md:rounded-[10px] md:border-[3px]",
   tray: "size-[46px] rounded-lg border-2 p-[13%] md:size-24 md:rounded-[10px] md:border-[3px]",
-  /* Bot difficulty options. */
+  /* Bot difficulty options and status pictures (invite link). */
   choice: "size-[50px] rounded-lg border-2 p-[13%] md:size-[58px] md:border-[3px]",
   /* Pictures on the result dialog and pages. */
   art: "size-11 rounded-lg border-2 p-1.5",

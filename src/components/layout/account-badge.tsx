@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { signIn, signOut, useSession } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
+import { SignInButton } from "@/components/auth/sign-in-button";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { GoogleMark } from "@/components/ui/icons";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { RankBadge } from "@/features/ranked/components/rank-badge";
 import { useRankedProfile } from "@/features/ranked/hooks/use-ranked-profile";
@@ -24,11 +24,7 @@ export function AccountBadge({ showRank }: AccountBadgeProps) {
   }
 
   if (!session?.user) {
-    return (
-      <Button size="sm" icon={<GoogleMark />} onClick={() => signIn("google")}>
-        Sign in with Google
-      </Button>
-    );
+    return <SignInButton size="sm" />;
   }
 
   const displayName = session.user.name ?? session.user.email ?? "Player";

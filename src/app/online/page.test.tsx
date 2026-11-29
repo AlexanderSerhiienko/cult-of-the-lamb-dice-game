@@ -20,10 +20,12 @@ describe("OnlineEntryPage", () => {
       session: { status: "unauthenticated", data: null },
     });
 
-    expect(screen.getByText("Online private rooms")).toBeInTheDocument();
-    expect(screen.getByText("Sign in first to create or join online rooms.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Main menu" })).toHaveAttribute("href", "/");
-    expect(screen.queryByRole("button", { name: "Create room" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Private PvP" })).toBeInTheDocument();
+    expect(screen.getByText("Online rooms need an account.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign in with Google" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Menu" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("button", { name: "Create room" })).toBeDisabled();
+    expect(screen.getByRole("textbox", { name: "Room code" })).toBeDisabled();
   });
 
   it("creates a room and navigates to its lobby", async () => {
@@ -51,7 +53,7 @@ describe("OnlineEntryPage", () => {
       expect(push).toHaveBeenCalledWith("/online/room/room-1");
     });
 
-    expect(screen.getByRole("link", { name: "Main menu" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Menu" })).toHaveAttribute("href", "/");
   });
 
   it("normalizes the join code before joining a room", async () => {
@@ -72,8 +74,8 @@ describe("OnlineEntryPage", () => {
       },
     });
 
-    await user.type(screen.getByPlaceholderText("ROOM CODE"), "ab12cd");
-    await user.click(screen.getByRole("button", { name: "Join" }));
+    await user.type(screen.getByRole("textbox", { name: "Room code" }), "ab12cd");
+    await user.click(screen.getByRole("button", { name: "Join room" }));
 
     await waitFor(() => {
       expect(mockJoinRoom).toHaveBeenCalledWith("AB12CD");
@@ -95,8 +97,8 @@ describe("OnlineEntryPage", () => {
       },
     });
 
-    await user.type(screen.getByPlaceholderText("ROOM CODE"), "ABC123");
-    await user.click(screen.getByRole("button", { name: "Join" }));
+    await user.type(screen.getByRole("textbox", { name: "Room code" }), "ABC123");
+    await user.click(screen.getByRole("button", { name: "Join room" }));
 
     expect(await screen.findByText("Room not found")).toBeInTheDocument();
   });

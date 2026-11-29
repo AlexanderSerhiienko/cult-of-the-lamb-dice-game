@@ -1,9 +1,8 @@
 "use client";
 
-import { signIn, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { SignInButton } from "@/components/auth/sign-in-button";
 import { AccountBadge } from "@/components/layout/account-badge";
-import { Button } from "@/components/ui/button";
-import { GoogleMark } from "@/components/ui/icons";
 import { ActiveMatchBanner } from "@/features/home/components/active-match-banner";
 import { HomeHero } from "@/features/home/components/home-hero";
 import { MenuEntry } from "@/features/home/components/menu-entry";
@@ -73,9 +72,7 @@ export default function Home() {
 
       {status === "unauthenticated" ? (
         <div className="pt-1 md:hidden">
-          <Button fullWidth icon={<GoogleMark />} onClick={() => signIn("google")}>
-            Sign in with Google
-          </Button>
+          <SignInButton fullWidth />
         </div>
       ) : null}
     </div>

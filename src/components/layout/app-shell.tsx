@@ -16,6 +16,7 @@ function getShellRouteContext(pathname: string) {
   const isGameRoute = pathname.startsWith("/game");
   const isOnlineEntryRoute = pathname === "/online";
   const isOnlineLobbyRoute = /^\/online\/room\/[^/]+$/.test(pathname);
+  const isOnlineJoinRoute = /^\/online\/join\/[^/]+$/.test(pathname);
   const isOnlinePlayRoute = /^\/online\/room\/[^/]+\/play$/.test(pathname);
   const isRankedRoute = pathname === "/ranked";
   const isRankedMatchRoute = /^\/ranked\/match\/[^/]+$/.test(pathname);
@@ -24,18 +25,15 @@ function getShellRouteContext(pathname: string) {
     /* Screens that draw their own top row: game tables, the main menu and the redesigned pages. */
     ownsTopBar:
       isGameRoute ||
+      isOnlineEntryRoute ||
+      isOnlineJoinRoute ||
+      isOnlineLobbyRoute ||
       isOnlinePlayRoute ||
       isRankedMatchRoute ||
       pathname === "/" ||
       pathname === "/bot",
     showRankedSegment: !isRankedRoute && !isRankedMatchRoute && !isOnlinePlayRoute,
-    contextLabel: isOnlineLobbyRoute
-      ? "Online room"
-      : isOnlineEntryRoute
-        ? "Online"
-        : isRankedRoute
-          ? "Ranked"
-          : null,
+    contextLabel: isRankedRoute ? "Ranked" : null,
   };
 }
 

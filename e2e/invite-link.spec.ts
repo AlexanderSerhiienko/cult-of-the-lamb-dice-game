@@ -22,8 +22,10 @@ test.describe("room invite link", () => {
     await host.getByRole("button", { name: "Create room" }).click();
     await expect(host).toHaveURL(/\/online\/room\/[^/]+$/);
     const roomUrl = host.url();
-    const heading = await host.getByRole("heading", { name: /^Room / }).textContent();
-    const code = heading!.replace("Room ", "").trim();
+    const codeLabel = await host
+      .getByRole("img", { name: /^Room code / })
+      .getAttribute("aria-label");
+    const code = codeLabel!.replace("Room code", "").replaceAll(" ", "");
     await expect(host.getByRole("button", { name: "Copy invite link" })).toBeVisible();
 
     const invitePath = `/online/join/${code}`;

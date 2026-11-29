@@ -10,13 +10,13 @@ test.describe("test auth online flow", () => {
     await page.getByLabel("Name").fill("Playwright Tester");
     await page.getByRole("button", { name: "Sign in with test auth" }).click();
 
-    await expect(page.getByRole("heading", { name: "Online private rooms" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Private PvP" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Create room" })).toBeVisible();
 
     await page.getByRole("button", { name: "Create room" }).click();
 
     await expect(page).toHaveURL(/\/online\/room\/.+/);
-    await expect(page.getByText(/^Room /)).toBeVisible();
+    await expect(page.getByRole("img", { name: /^Room code / })).toBeVisible();
     await expect(page.getByRole("button", { name: "Leave room" })).toBeVisible();
   });
 });
