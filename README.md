@@ -1,6 +1,6 @@
 # Cult of the Lamb Dice Game (Knucklebones)
 
-Browser remake of the `Knucklebones` dice duel from *Cult of the Lamb*.
+Browser remake of the `Knucklebones` dice duel from _Cult of the Lamb_.
 
 This project recreates the original game loop in a modern web app with bot play, local multiplayer, online private rooms, auth, leaderboard, and a separate realtime service for Socket.IO gameplay.
 

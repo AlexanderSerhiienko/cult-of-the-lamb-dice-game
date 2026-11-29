@@ -1,6 +1,9 @@
 import { MATCH_OUTCOME, REPORTED_MATCH_MODE, TRACKED_MATCH_MODE } from "@/server/matches/types";
 import { upsertMatchResultForUser } from "@/server/matches/repository";
-import type { CreateMatchResultRequest, CreateTrackedMatchResultInput } from "@/server/matches/types";
+import type {
+  CreateMatchResultRequest,
+  CreateTrackedMatchResultInput,
+} from "@/server/matches/types";
 
 export class MatchServiceError extends Error {
   statusCode: number;
@@ -19,7 +22,8 @@ function toTrackedMatchInput(input: CreateMatchResultRequest): CreateTrackedMatc
 
   return {
     ...input,
-    mode: input.mode === REPORTED_MATCH_MODE.BOT ? TRACKED_MATCH_MODE.BOT : TRACKED_MATCH_MODE.ONLINE,
+    mode:
+      input.mode === REPORTED_MATCH_MODE.BOT ? TRACKED_MATCH_MODE.BOT : TRACKED_MATCH_MODE.ONLINE,
   };
 }
 
@@ -46,7 +50,10 @@ export async function saveTrackedMatchResult(params: {
     throw new MatchServiceError("Unauthorized", 401);
   }
 
-  const derivedOutcome = deriveOutcomeFromScores(trackedInput.playerScore, trackedInput.opponentScore);
+  const derivedOutcome = deriveOutcomeFromScores(
+    trackedInput.playerScore,
+    trackedInput.opponentScore,
+  );
   if (trackedInput.outcome !== derivedOutcome) {
     throw new MatchServiceError("Outcome does not match scores", 400);
   }

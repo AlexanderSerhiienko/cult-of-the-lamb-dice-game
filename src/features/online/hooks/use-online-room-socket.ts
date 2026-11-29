@@ -52,16 +52,22 @@ export function useOnlineRoomSocket({
     resetOpponentConnectionState,
     handlePeerConnectionState,
   } = useOpponentConnectionState(userId);
-  const { commitSnapshot, handleMoveApplied, handleMoveRejected, movePending, resetPendingMoveState, sendMove } =
-    useOnlineMoveSubmission({
-      roomId,
-      matchId,
-      userId,
-      socketRef,
-      snapshotRef,
-      applyOnlineServerState,
-      setError,
-    });
+  const {
+    commitSnapshot,
+    handleMoveApplied,
+    handleMoveRejected,
+    movePending,
+    resetPendingMoveState,
+    sendMove,
+  } = useOnlineMoveSubmission({
+    roomId,
+    matchId,
+    userId,
+    socketRef,
+    snapshotRef,
+    applyOnlineServerState,
+    setError,
+  });
 
   const handleSocketConnect = useCallback(
     (socket: Socket) => {
@@ -101,14 +107,12 @@ export function useOnlineRoomSocket({
       return;
     }
 
-    setTurnDeadlineMs(payload.snapshot.winner ? null : payload.snapshot.turnDeadlineMs ?? null);
-    setTimeoutNotice(
-      {
-        userId: payload.userId,
-        strikeCount: payload.strikeCount,
-        strikeLimit: payload.strikeLimit,
-      },
-    );
+    setTurnDeadlineMs(payload.snapshot.winner ? null : (payload.snapshot.turnDeadlineMs ?? null));
+    setTimeoutNotice({
+      userId: payload.userId,
+      strikeCount: payload.strikeCount,
+      strikeLimit: payload.strikeLimit,
+    });
   }, []);
 
   const handleMatchFinished = useCallback(

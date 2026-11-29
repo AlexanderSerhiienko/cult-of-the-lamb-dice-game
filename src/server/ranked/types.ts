@@ -28,8 +28,7 @@ export const RANKED_MATCH_OUTCOME = {
   DRAW: "draw",
 } as const;
 
-export type RankedMatchOutcome =
-  (typeof RANKED_MATCH_OUTCOME)[keyof typeof RANKED_MATCH_OUTCOME];
+export type RankedMatchOutcome = (typeof RANKED_MATCH_OUTCOME)[keyof typeof RANKED_MATCH_OUTCOME];
 
 export const RANKED_MATCH_END_REASON = {
   NORMAL: "normal",

@@ -37,8 +37,8 @@ describe("leaderboard service", () => {
   });
 
   it("rejects local mode", async () => {
-    await expect(getLeaderboard({ mode: REPORTED_MATCH_MODE.LOCAL, limit: 5 })).rejects.toBeInstanceOf(
-      MatchServiceError,
-    );
+    await expect(
+      getLeaderboard({ mode: REPORTED_MATCH_MODE.LOCAL, limit: 5 }),
+    ).rejects.toBeInstanceOf(MatchServiceError);
   });
 });

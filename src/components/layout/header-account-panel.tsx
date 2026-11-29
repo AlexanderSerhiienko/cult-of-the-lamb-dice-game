@@ -48,12 +48,7 @@ export function HeaderAccountPanel({ showRankedSegment }: HeaderAccountPanelProp
 
   if (!session?.user) {
     return (
-      <ActionButton
-        onClick={() => signIn("google")}
-        variant="authPrimary"
-        size="sm"
-        shape="full"
-      >
+      <ActionButton onClick={() => signIn("google")} variant="authPrimary" size="sm" shape="full">
         Sign in with Google
       </ActionButton>
     );
@@ -85,12 +80,7 @@ export function HeaderAccountPanel({ showRankedSegment }: HeaderAccountPanelProp
       <span className="max-w-[10rem] truncate px-1 text-xs text-slate-300">
         {session.user.name ?? session.user.email}
       </span>
-      <ActionButton
-        onClick={() => signOut()}
-        variant="authSecondary"
-        size="sm"
-        shape="full"
-      >
+      <ActionButton onClick={() => signOut()} variant="authSecondary" size="sm" shape="full">
         Sign out
       </ActionButton>
     </div>

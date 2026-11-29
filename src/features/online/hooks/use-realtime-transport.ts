@@ -23,7 +23,9 @@ export function useRealtimeTransport(params: {
 }) {
   const { roomId, enabled, onSocketReady } = params;
   const socketRef = useRef<Socket | null>(null);
-  const [transportState, setTransportState] = useState<RealtimeTransportState>(REALTIME_TRANSPORT_STATE.IDLE);
+  const [transportState, setTransportState] = useState<RealtimeTransportState>(
+    REALTIME_TRANSPORT_STATE.IDLE,
+  );
   const [transportError, setTransportError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -67,7 +69,9 @@ export function useRealtimeTransport(params: {
       } catch (setupError) {
         if (!disposed) {
           setTransportState(REALTIME_TRANSPORT_STATE.DISCONNECTED);
-          setTransportError(setupError instanceof Error ? setupError.message : "Socket setup failed");
+          setTransportError(
+            setupError instanceof Error ? setupError.message : "Socket setup failed",
+          );
         }
       }
     })();

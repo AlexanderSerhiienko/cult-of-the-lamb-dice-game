@@ -129,7 +129,10 @@ describe("AppShell", () => {
       },
     );
 
-    expect(await screen.findByRole("link", { name: "Ranked profile: Silver" })).toHaveAttribute("href", "/ranked");
+    expect(await screen.findByRole("link", { name: "Ranked profile: Silver" })).toHaveAttribute(
+      "href",
+      "/ranked",
+    );
     expect(screen.getByRole("button", { name: "Sign out" })).toBeInTheDocument();
   });
 

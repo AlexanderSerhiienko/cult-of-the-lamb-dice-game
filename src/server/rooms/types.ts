@@ -1,4 +1,10 @@
-import type { Board, ColumnIndex, DieValue, GamePhase, GameWinner } from "@/features/game/core/types";
+import type {
+  Board,
+  ColumnIndex,
+  DieValue,
+  GamePhase,
+  GameWinner,
+} from "@/features/game/core/types";
 
 export const ROOM_STATUS = {
   WAITING: "WAITING",

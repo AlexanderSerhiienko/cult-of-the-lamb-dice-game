@@ -73,29 +73,30 @@ describe("GamePageContent", () => {
   });
 
   it("shows the result modal when a finishing move is made", async () => {
-    const { user } = renderWithProviders(
-      <GameModePage mode={GAME_MODE.LOCAL_PVP} />,
-      {
-        pathname: "/game/local",
-        storeOptions: {
-          deps: {
-            diceSource: createScriptedDiceSource([1]),
-            createMatchId: () => "match-local-3",
-          },
-          initialState: {
-            gameMode: GAME_MODE.LOCAL_PVP,
-            phase: GAME_PHASE.PLAYER_TURN,
-            status: GAME_STATUS.IN_PROGRESS,
-            currentRoll: 1,
-            interactionLocked: false,
-            seat1Board: [[6, 6, 6], [5, 5, 5], [4, 4]],
-            seat2Board: [[1], [1], [1]],
-            seatScores: { seat1: 0, seat2: 0 },
-            winner: null,
-          },
+    const { user } = renderWithProviders(<GameModePage mode={GAME_MODE.LOCAL_PVP} />, {
+      pathname: "/game/local",
+      storeOptions: {
+        deps: {
+          diceSource: createScriptedDiceSource([1]),
+          createMatchId: () => "match-local-3",
+        },
+        initialState: {
+          gameMode: GAME_MODE.LOCAL_PVP,
+          phase: GAME_PHASE.PLAYER_TURN,
+          status: GAME_STATUS.IN_PROGRESS,
+          currentRoll: 1,
+          interactionLocked: false,
+          seat1Board: [
+            [6, 6, 6],
+            [5, 5, 5],
+            [4, 4],
+          ],
+          seat2Board: [[1], [1], [1]],
+          seatScores: { seat1: 0, seat2: 0 },
+          winner: null,
         },
       },
-    );
+    });
 
     await user.click(screen.getByRole("button", { name: "Player 1 board column 3" }));
 
@@ -143,18 +144,22 @@ describe("GamePageContent", () => {
   it("starts a fresh match when rematch is clicked from the result modal", async () => {
     const { user, store } = renderWithProviders(<GameModePage mode={GAME_MODE.LOCAL_PVP} />, {
       pathname: "/game/local",
-        storeOptions: {
-          deps: {
-            diceSource: createScriptedDiceSource([5]),
-            createMatchId: () => "match-local-rematch",
-          },
+      storeOptions: {
+        deps: {
+          diceSource: createScriptedDiceSource([5]),
+          createMatchId: () => "match-local-rematch",
+        },
         initialState: {
           gameMode: GAME_MODE.LOCAL_PVP,
           phase: GAME_PHASE.PLAYER_TURN,
           status: GAME_STATUS.IN_PROGRESS,
           currentRoll: 1,
           interactionLocked: false,
-          seat1Board: [[6, 6, 6], [5, 5, 5], [4, 4]],
+          seat1Board: [
+            [6, 6, 6],
+            [5, 5, 5],
+            [4, 4],
+          ],
           seat2Board: [[1], [1], [1]],
           seatScores: { seat1: 0, seat2: 0 },
           winner: null,

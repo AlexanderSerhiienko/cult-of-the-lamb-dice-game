@@ -58,60 +58,62 @@ export default function SettingsContent() {
         panelClassName="space-y-6 rounded-2xl border border-slate-700 bg-slate-900/70 p-6 pt-14 shadow-xl shadow-slate-950/40 md:p-8 md:pt-16"
         backHref="/"
       >
-          <div className="space-y-2">
-            <h1 className="text-3xl font-bold tracking-tight text-slate-100 md:text-4xl">Settings</h1>
-            <p className="text-sm text-slate-300/85 md:text-base">
-              Configure gameplay settings. Changes are saved automatically.
-            </p>
-          </div>
+        <div className="space-y-2">
+          <h1 className="text-3xl font-bold tracking-tight text-slate-100 md:text-4xl">Settings</h1>
+          <p className="text-sm text-slate-300/85 md:text-base">
+            Configure gameplay settings. Changes are saved automatically.
+          </p>
+        </div>
 
-          <div className="space-y-3" role="radiogroup" aria-label="Bot difficulty">
-            <p className="text-xs uppercase tracking-[0.16em] text-slate-400">Bot difficulty</p>
-            {difficultyOptions.map((option) => {
-              const isActive = botDifficulty === option.value;
+        <div className="space-y-3" role="radiogroup" aria-label="Bot difficulty">
+          <p className="text-xs uppercase tracking-[0.16em] text-slate-400">Bot difficulty</p>
+          {difficultyOptions.map((option) => {
+            const isActive = botDifficulty === option.value;
 
-              return (
-                <label
-                  key={option.value}
-                  className={`block w-full cursor-pointer rounded-xl border p-4 text-left transition ${
-                    isActive
-                      ? "border-violet-400/70 bg-violet-400/15 ring-1 ring-violet-300/60"
-                      : "border-slate-700 bg-slate-800/60 hover:border-slate-500 hover:bg-slate-800"
-                  } focus-within:outline-none focus-within:ring-2 focus-within:ring-slate-400/40`}
-                >
-                  <input
-                    type="radio"
-                    name="bot-difficulty"
-                    value={option.value}
-                    checked={isActive}
-                    onChange={() => handleDifficultyChange(option.value)}
-                    className="sr-only"
-                  />
-                  <p className="text-base font-semibold text-slate-100">{option.title}</p>
-                  <p className="mt-1 text-sm text-slate-300">{option.description}</p>
-                </label>
-              );
-            })}
-          </div>
+            return (
+              <label
+                key={option.value}
+                className={`block w-full cursor-pointer rounded-xl border p-4 text-left transition ${
+                  isActive
+                    ? "border-violet-400/70 bg-violet-400/15 ring-1 ring-violet-300/60"
+                    : "border-slate-700 bg-slate-800/60 hover:border-slate-500 hover:bg-slate-800"
+                } focus-within:outline-none focus-within:ring-2 focus-within:ring-slate-400/40`}
+              >
+                <input
+                  type="radio"
+                  name="bot-difficulty"
+                  value={option.value}
+                  checked={isActive}
+                  onChange={() => handleDifficultyChange(option.value)}
+                  className="sr-only"
+                />
+                <p className="text-base font-semibold text-slate-100">{option.title}</p>
+                <p className="mt-1 text-sm text-slate-300">{option.description}</p>
+              </label>
+            );
+          })}
+        </div>
 
-          <div className="space-y-3">
-            <p className="text-xs uppercase tracking-[0.16em] text-slate-400">Sound</p>
-            <div className="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-slate-100">Sound effects</p>
-                  <p className="mt-1 text-xs text-slate-300">Enable gameplay sounds for actions and results.</p>
-                </div>
-                <ActionButton
-                  onClick={handleSoundToggle}
-                  variant={soundEnabled ? "accent" : "neutral"}
-                  size="sm"
-                >
-                  {soundEnabled ? "On" : "Off"}
-                </ActionButton>
+        <div className="space-y-3">
+          <p className="text-xs uppercase tracking-[0.16em] text-slate-400">Sound</p>
+          <div className="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-semibold text-slate-100">Sound effects</p>
+                <p className="mt-1 text-xs text-slate-300">
+                  Enable gameplay sounds for actions and results.
+                </p>
               </div>
+              <ActionButton
+                onClick={handleSoundToggle}
+                variant={soundEnabled ? "accent" : "neutral"}
+                size="sm"
+              >
+                {soundEnabled ? "On" : "Off"}
+              </ActionButton>
             </div>
           </div>
+        </div>
       </PagePanel>
       <Toast eventKey={toastTrigger} message="Saved" />
     </>

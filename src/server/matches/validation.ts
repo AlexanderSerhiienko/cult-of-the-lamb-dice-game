@@ -13,7 +13,9 @@ function isReportedMode(value: unknown): value is ReportedMatchMode {
 }
 
 function isOutcome(value: unknown): value is CreateMatchResultRequest["outcome"] {
-  return value === MATCH_OUTCOME.WIN || value === MATCH_OUTCOME.LOSE || value === MATCH_OUTCOME.DRAW;
+  return (
+    value === MATCH_OUTCOME.WIN || value === MATCH_OUTCOME.LOSE || value === MATCH_OUTCOME.DRAW
+  );
 }
 
 export function parseCreateMatchResultRequest(payload: unknown): CreateMatchResultRequest {
@@ -21,13 +23,8 @@ export function parseCreateMatchResultRequest(payload: unknown): CreateMatchResu
     throw new Error("Invalid payload");
   }
 
-  const {
-    externalMatchId,
-    mode,
-    outcome,
-    playerScore,
-    opponentScore,
-  } = payload as Partial<CreateMatchResultRequest>;
+  const { externalMatchId, mode, outcome, playerScore, opponentScore } =
+    payload as Partial<CreateMatchResultRequest>;
 
   if (typeof externalMatchId !== "string" || !EXTERNAL_MATCH_ID_PATTERN.test(externalMatchId)) {
     throw new Error("Invalid externalMatchId");

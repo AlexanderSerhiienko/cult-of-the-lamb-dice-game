@@ -118,10 +118,7 @@ export async function addOrRestoreRoomMember(params: {
   });
 }
 
-export async function leaveRoomMember(params: {
-  roomId: string;
-  userId: string;
-}): Promise<void> {
+export async function leaveRoomMember(params: { roomId: string; userId: string }): Promise<void> {
   const { roomId, userId } = params;
   await prisma.roomMember.updateMany({
     where: {
@@ -135,10 +132,7 @@ export async function leaveRoomMember(params: {
   });
 }
 
-export async function setRoomStatus(params: {
-  roomId: string;
-  status: RoomStatus;
-}): Promise<void> {
+export async function setRoomStatus(params: { roomId: string; status: RoomStatus }): Promise<void> {
   await prisma.room.update({
     where: { id: params.roomId },
     data: { status: params.status },
@@ -192,7 +186,11 @@ export async function findMatchById(matchId: string) {
   });
 }
 
-export async function markMatchStarted(matchId: string, snapshot: unknown, currentRoll: number): Promise<void> {
+export async function markMatchStarted(
+  matchId: string,
+  snapshot: unknown,
+  currentRoll: number,
+): Promise<void> {
   const serializedSnapshot = snapshot as Prisma.InputJsonValue;
   await prisma.gameMatch.update({
     where: { id: matchId },
@@ -271,7 +269,10 @@ export async function getRoomSnapshotById(roomId: string): Promise<RoomSnapshot 
   return toRoomSnapshot(room);
 }
 
-export async function hasUserLeftRoom(params: { roomId: string; userId: string }): Promise<boolean> {
+export async function hasUserLeftRoom(params: {
+  roomId: string;
+  userId: string;
+}): Promise<boolean> {
   const member = await prisma.roomMember.findUnique({
     where: {
       roomId_userId: {
@@ -349,7 +350,9 @@ export async function findActiveMatchForUser(userId: string): Promise<{
       : null;
   const reconnectDeadlineRaw = connectionStates?.[userId]?.reconnectDeadlineMs;
   const reconnectDeadlineMs =
-    typeof reconnectDeadlineRaw === "number" && reconnectDeadlineRaw > Date.now() ? reconnectDeadlineRaw : null;
+    typeof reconnectDeadlineRaw === "number" && reconnectDeadlineRaw > Date.now()
+      ? reconnectDeadlineRaw
+      : null;
 
   if (snapshotWinner !== null || snapshotPhase === "finished") {
     return null;

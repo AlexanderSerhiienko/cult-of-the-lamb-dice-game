@@ -21,7 +21,9 @@ export async function GET(_request: Request, { params }: Params) {
       throw new RoomServiceError("Room not found", 404);
     }
 
-    const isMember = room.members.some((member) => member.userId === user.id && member.leftAt === null);
+    const isMember = room.members.some(
+      (member) => member.userId === user.id && member.leftAt === null,
+    );
     if (!isMember) {
       throw new RoomServiceError("Forbidden", 403);
     }

@@ -44,8 +44,8 @@ function getBannerMessage(params: OnlineStatusBannerProps): ReactNode | null {
     case ONLINE_UI_STATUS.OPPONENT_DISCONNECTED:
       return (
         <>
-          Opponent disconnected. Waiting for reconnect: {opponentDisconnectSecondsLeft ?? 0}s. After timeout, win is
-          granted automatically.
+          Opponent disconnected. Waiting for reconnect: {opponentDisconnectSecondsLeft ?? 0}s. After
+          timeout, win is granted automatically.
         </>
       );
     case ONLINE_UI_STATUS.LOADING:

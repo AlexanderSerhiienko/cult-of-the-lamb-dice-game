@@ -7,9 +7,12 @@ import { OPPONENT_CONNECTION_STATE, type OpponentConnectionState } from "@/featu
 
 export function useOpponentConnectionState(userId: string) {
   const [opponentDisconnected, setOpponentDisconnected] = useState(false);
-  const [opponentDisconnectDeadlineMs, setOpponentDisconnectDeadlineMs] = useState<number | null>(null);
-  const [opponentConnectionState, setOpponentConnectionState] =
-    useState<OpponentConnectionState>(OPPONENT_CONNECTION_STATE.CONNECTED);
+  const [opponentDisconnectDeadlineMs, setOpponentDisconnectDeadlineMs] = useState<number | null>(
+    null,
+  );
+  const [opponentConnectionState, setOpponentConnectionState] = useState<OpponentConnectionState>(
+    OPPONENT_CONNECTION_STATE.CONNECTED,
+  );
 
   const resetOpponentConnectionState = useCallback(() => {
     setOpponentDisconnected(false);

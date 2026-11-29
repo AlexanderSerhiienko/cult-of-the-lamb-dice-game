@@ -23,7 +23,8 @@ function TestAuthPageContent() {
       <section className="mx-auto max-w-lg rounded-xl border border-slate-800 bg-slate-900/60 p-6">
         <h1 className="text-xl font-semibold text-slate-100">Test auth is disabled</h1>
         <p className="mt-3 text-sm text-slate-400">
-          Enable it with <code>NEXT_PUBLIC_ENABLE_TEST_AUTH=1</code> and <code>ENABLE_TEST_AUTH=1</code>.
+          Enable it with <code>NEXT_PUBLIC_ENABLE_TEST_AUTH=1</code> and{" "}
+          <code>ENABLE_TEST_AUTH=1</code>.
         </p>
       </section>
     );
@@ -33,11 +34,7 @@ function TestAuthPageContent() {
     return (
       <section className="mx-auto max-w-lg rounded-xl border border-slate-800 bg-slate-900/60 p-6">
         <h1 className="text-xl font-semibold text-slate-100">Already signed in</h1>
-        <ActionButton
-          onClick={() => router.push(nextPath)}
-          variant="accent"
-          className="mt-4"
-        >
+        <ActionButton onClick={() => router.push(nextPath)} variant="accent" className="mt-4">
           Continue
         </ActionButton>
       </section>
@@ -93,11 +90,7 @@ function TestAuthPageContent() {
           />
         </label>
 
-        <ActionButton
-          type="submit"
-          disabled={submitting || !email}
-          variant="accent"
-        >
+        <ActionButton type="submit" disabled={submitting || !email} variant="accent">
           {submitting ? "Signing in..." : "Sign in with test auth"}
         </ActionButton>
       </form>

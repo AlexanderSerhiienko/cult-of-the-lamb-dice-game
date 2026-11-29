@@ -97,7 +97,11 @@ export function createInitialOnlineSnapshot(params) {
 }
 
 export function canUserMove(snapshot, userId) {
-  return snapshot.phase === "player_turn" && snapshot.turnUserId === userId && snapshot.currentRoll !== null;
+  return (
+    snapshot.phase === "player_turn" &&
+    snapshot.turnUserId === userId &&
+    snapshot.currentRoll !== null
+  );
 }
 
 export function applyOnlineMove(params) {

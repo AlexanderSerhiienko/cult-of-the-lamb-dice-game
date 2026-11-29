@@ -37,7 +37,11 @@ export default function JoinRoomByLinkPage() {
 
   let body;
   if (!validCode) {
-    body = <p className="mt-3 text-sm text-rose-300">This invite link is broken. Ask your friend for a new one.</p>;
+    body = (
+      <p className="mt-3 text-sm text-rose-300">
+        This invite link is broken. Ask your friend for a new one.
+      </p>
+    );
   } else if (status === "loading") {
     body = <p className="mt-3 text-sm text-slate-400">Checking your account...</p>;
   } else if (status !== "authenticated") {
@@ -56,7 +60,9 @@ export default function JoinRoomByLinkPage() {
   } else if (error) {
     body = (
       <>
-        <p className="mt-3 text-sm text-rose-300">Could not join room {code}: {error}.</p>
+        <p className="mt-3 text-sm text-rose-300">
+          Could not join room {code}: {error}.
+        </p>
         <Link href="/online" className="mt-4 inline-block text-sm text-cyan-300 underline">
           Create or join another room
         </Link>

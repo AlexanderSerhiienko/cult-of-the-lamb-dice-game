@@ -60,7 +60,9 @@ describe("GET /api/ranked/profile", () => {
       name: "Alex",
       email: "alex@example.com",
     });
-    vi.mocked(rankedService.getRankedProfile).mockRejectedValue(new MatchServiceError("User not found", 404));
+    vi.mocked(rankedService.getRankedProfile).mockRejectedValue(
+      new MatchServiceError("User not found", 404),
+    );
 
     const response = await GET();
     const body = await response.json();

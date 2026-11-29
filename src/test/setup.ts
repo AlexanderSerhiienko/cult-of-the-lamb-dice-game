@@ -2,7 +2,11 @@ import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
 import { resetMockNavigation, mockNavigationState } from "@/test/mock-navigation";
-import { MockSessionProvider, mockSessionControls, resetMockSessionState } from "@/test/mock-session";
+import {
+  MockSessionProvider,
+  mockSessionControls,
+  resetMockSessionState,
+} from "@/test/mock-session";
 import { resetDefaultGameStore } from "@/features/game/store/use-game-store";
 
 vi.mock("next/navigation", () => ({

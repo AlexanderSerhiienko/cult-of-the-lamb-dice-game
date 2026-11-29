@@ -44,7 +44,7 @@ export class RoomManager {
 
     state.players[userId] = {
       socketIds,
-      connectedAt: wasDisconnected ? Date.now() : existingPlayer?.connectedAt ?? Date.now(),
+      connectedAt: wasDisconnected ? Date.now() : (existingPlayer?.connectedAt ?? Date.now()),
       disconnectedAt: null,
     };
 
@@ -144,7 +144,9 @@ export class RoomManager {
     let removedMoveBuckets = 0;
 
     for (const [roomId, room] of this.rooms.entries()) {
-      const hasConnectedPlayers = Object.values(room.players).some((player) => player.socketIds.length > 0);
+      const hasConnectedPlayers = Object.values(room.players).some(
+        (player) => player.socketIds.length > 0,
+      );
       const staleSince = room.updatedAt ?? room.lastMoveAt ?? 0;
       if (hasConnectedPlayers || now - staleSince < staleRoomMs) {
         continue;

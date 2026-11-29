@@ -23,4 +23,3 @@ export async function POST(request: Request) {
   const left = await hasUserLeftRoom({ roomId, userId });
   return NextResponse.json({ left });
 }
-

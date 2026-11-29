@@ -5,7 +5,12 @@ import userEvent from "@testing-library/user-event";
 import type { ReactElement, ReactNode } from "react";
 import type { Session } from "next-auth";
 import { GameStoreProvider, createGameStore } from "@/features/game/store/use-game-store";
-import { setMockParams, setMockPathname, setMockRouter, setMockSearchParams } from "@/test/mock-navigation";
+import {
+  setMockParams,
+  setMockPathname,
+  setMockRouter,
+  setMockSearchParams,
+} from "@/test/mock-navigation";
 import { setMockSessionState } from "@/test/mock-session";
 import type { CreateGameStoreOptions } from "@/features/game/store/create-game-store";
 

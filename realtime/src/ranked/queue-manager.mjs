@@ -8,7 +8,10 @@ export const RANKED_QUEUE_MMR_WINDOWS = [
 ];
 
 function getAllowedMmrGap(waitMs) {
-  return RANKED_QUEUE_MMR_WINDOWS.find((window) => waitMs < window.maxWaitMs)?.allowedGap ?? Number.POSITIVE_INFINITY;
+  return (
+    RANKED_QUEUE_MMR_WINDOWS.find((window) => waitMs < window.maxWaitMs)?.allowedGap ??
+    Number.POSITIVE_INFINITY
+  );
 }
 
 export class RankedQueueManager {
@@ -50,14 +53,20 @@ export class RankedQueueManager {
   }
 
   attemptMatch(now = Date.now()) {
-    const sortedEntries = [...this.entries.values()].sort((left, right) => left.joinedAt - right.joinedAt);
+    const sortedEntries = [...this.entries.values()].sort(
+      (left, right) => left.joinedAt - right.joinedAt,
+    );
 
     for (let index = 0; index < sortedEntries.length; index += 1) {
       const first = sortedEntries[index];
       const waitMs = now - first.joinedAt;
       const allowedGap = getAllowedMmrGap(waitMs);
 
-      for (let candidateIndex = index + 1; candidateIndex < sortedEntries.length; candidateIndex += 1) {
+      for (
+        let candidateIndex = index + 1;
+        candidateIndex < sortedEntries.length;
+        candidateIndex += 1
+      ) {
         const second = sortedEntries[candidateIndex];
         const mmrGap = Math.abs(first.mmr - second.mmr);
         if (mmrGap > allowedGap) {

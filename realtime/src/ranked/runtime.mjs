@@ -13,8 +13,12 @@ export function getTimeoutStrikes(snapshot) {
   const existing = snapshot?.timeoutStrikes ?? {};
 
   return {
-    ...(seat1UserId ? { [seat1UserId]: typeof existing[seat1UserId] === "number" ? existing[seat1UserId] : 0 } : {}),
-    ...(seat2UserId ? { [seat2UserId]: typeof existing[seat2UserId] === "number" ? existing[seat2UserId] : 0 } : {}),
+    ...(seat1UserId
+      ? { [seat1UserId]: typeof existing[seat1UserId] === "number" ? existing[seat1UserId] : 0 }
+      : {}),
+    ...(seat2UserId
+      ? { [seat2UserId]: typeof existing[seat2UserId] === "number" ? existing[seat2UserId] : 0 }
+      : {}),
   };
 }
 
@@ -26,10 +30,9 @@ export function withRankedRealtimeState(snapshot, updates = {}) {
   return {
     ...snapshot,
     isRanked: true,
-    turnDeadlineMs:
-      Object.prototype.hasOwnProperty.call(updates, "turnDeadlineMs")
-        ? updates.turnDeadlineMs
-        : snapshot.turnDeadlineMs ?? null,
+    turnDeadlineMs: Object.prototype.hasOwnProperty.call(updates, "turnDeadlineMs")
+      ? updates.turnDeadlineMs
+      : (snapshot.turnDeadlineMs ?? null),
     timeoutStrikes: updates.timeoutStrikes ?? getTimeoutStrikes(snapshot),
   };
 }
@@ -63,13 +66,14 @@ function resolveTimeoutWinner(snapshot, timedOutUserId) {
 }
 
 export function resolveRankedTurnDeadline(params) {
-  const {
-    snapshot,
-    isTurnPlayerDisconnected = false,
-    now = Date.now(),
-  } = params;
+  const { snapshot, isTurnPlayerDisconnected = false, now = Date.now() } = params;
 
-  if (!isRankedSnapshot(snapshot) || snapshot.winner || !snapshot.turnUserId || !snapshot.currentRoll) {
+  if (
+    !isRankedSnapshot(snapshot) ||
+    snapshot.winner ||
+    !snapshot.turnUserId ||
+    !snapshot.currentRoll
+  ) {
     return null;
   }
 
@@ -105,7 +109,13 @@ export function applyRankedTimeout(params) {
     isNextTurnPlayerDisconnected = () => false,
   } = params;
 
-  if (!isRankedSnapshot(snapshot) || snapshot.winner || !snapshot.turnUserId || !snapshot.currentRoll || isTurnPlayerDisconnected) {
+  if (
+    !isRankedSnapshot(snapshot) ||
+    snapshot.winner ||
+    !snapshot.turnUserId ||
+    !snapshot.currentRoll ||
+    isTurnPlayerDisconnected
+  ) {
     return null;
   }
 

@@ -30,12 +30,18 @@ export async function POST() {
       }),
       cache: "no-store",
     });
-    const data = (await response.json().catch(() => null)) as
-      | { searching?: boolean; roomId?: string; matchId?: string; error?: string }
-      | null;
+    const data = (await response.json().catch(() => null)) as {
+      searching?: boolean;
+      roomId?: string;
+      matchId?: string;
+      error?: string;
+    } | null;
 
     if (!response.ok) {
-      return NextResponse.json({ error: data?.error ?? "Failed to join ranked queue" }, { status: response.status });
+      return NextResponse.json(
+        { error: data?.error ?? "Failed to join ranked queue" },
+        { status: response.status },
+      );
     }
 
     return NextResponse.json({
@@ -72,7 +78,10 @@ export async function DELETE() {
     const data = (await response.json().catch(() => null)) as { error?: string } | null;
 
     if (!response.ok) {
-      return NextResponse.json({ error: data?.error ?? "Failed to leave ranked queue" }, { status: response.status });
+      return NextResponse.json(
+        { error: data?.error ?? "Failed to leave ranked queue" },
+        { status: response.status },
+      );
     }
 
     return NextResponse.json({ searching: false });

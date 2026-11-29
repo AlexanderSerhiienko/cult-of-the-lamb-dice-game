@@ -28,7 +28,9 @@ describe("leaderboard route", () => {
   });
 
   it("maps service errors to response status", async () => {
-    vi.mocked(leaderboardService.getLeaderboard).mockRejectedValue(new MatchServiceError("boom", 400));
+    vi.mocked(leaderboardService.getLeaderboard).mockRejectedValue(
+      new MatchServiceError("boom", 400),
+    );
 
     const response = await GET(new Request("http://localhost/api/leaderboard?mode=local&limit=10"));
 

@@ -32,20 +32,23 @@ export default function RankedMatchPage() {
         {isMyTurn ? "Your turn" : "Opponent turn"} · {turnSecondsLeft}s
       </div>
     );
-  const timeoutNotice =
-    !socket.timeoutNotice ? null : (
-      <div className="rounded-full border border-rose-400/40 bg-slate-950/90 px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-rose-200 shadow-lg backdrop-blur">
-        {socket.timeoutNotice.userId === userId ? "Move auto-placed after timeout" : "Opponent timed out. Auto-move applied"}
-        {" · "}
-        {socket.timeoutNotice.strikeCount}/{socket.timeoutNotice.strikeLimit} strikes
-      </div>
-    );
+  const timeoutNotice = !socket.timeoutNotice ? null : (
+    <div className="rounded-full border border-rose-400/40 bg-slate-950/90 px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-rose-200 shadow-lg backdrop-blur">
+      {socket.timeoutNotice.userId === userId
+        ? "Move auto-placed after timeout"
+        : "Opponent timed out. Auto-move applied"}
+      {" · "}
+      {socket.timeoutNotice.strikeCount}/{socket.timeoutNotice.strikeLimit} strikes
+    </div>
+  );
   const resultDetails =
     result && profile ? (
       <div className="space-y-3 text-left">
         <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3">
           <p className="text-xs uppercase tracking-[0.16em] text-emerald-300">Ranked result</p>
-          <p className="mt-1 text-lg font-semibold text-emerald-100">{formatMmrDelta(result.mmrDelta)} MMR</p>
+          <p className="mt-1 text-lg font-semibold text-emerald-100">
+            {formatMmrDelta(result.mmrDelta)} MMR
+          </p>
           <p className="mt-1 text-sm text-slate-300">
             {result.mmrBefore} → {result.mmrAfter} • {profile.rank}
           </p>

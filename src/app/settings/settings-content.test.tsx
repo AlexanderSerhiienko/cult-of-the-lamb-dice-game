@@ -24,10 +24,12 @@ describe("SettingsContent", () => {
   });
 
   it("changes bot difficulty and shows saved toast", async () => {
-    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback: FrameRequestCallback) => {
-      callback(0);
-      return 1;
-    });
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation(
+      (callback: FrameRequestCallback) => {
+        callback(0);
+        return 1;
+      },
+    );
     const { user, store } = renderWithProviders(<SettingsContent />, {
       pathname: "/settings",
       storeOptions: {
@@ -45,10 +47,12 @@ describe("SettingsContent", () => {
   });
 
   it("toggles sound setting and shows saved toast", async () => {
-    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback: FrameRequestCallback) => {
-      callback(0);
-      return 1;
-    });
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation(
+      (callback: FrameRequestCallback) => {
+        callback(0);
+        return 1;
+      },
+    );
     const { user, store } = renderWithProviders(<SettingsContent />, {
       pathname: "/settings",
       storeOptions: {

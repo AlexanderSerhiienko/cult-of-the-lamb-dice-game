@@ -11,9 +11,18 @@ describe("OnlineStatusBanner", () => {
     { status: ONLINE_UI_STATUS.LOADING, expectedText: "Connecting to realtime service..." },
     { status: ONLINE_UI_STATUS.CONNECTING, expectedText: "Connecting to realtime service..." },
     { status: ONLINE_UI_STATUS.RECONNECTING, expectedText: "Connection interrupted. Retrying..." },
-    { status: ONLINE_UI_STATUS.OPPONENT_LEFT, expectedText: "Opponent left the match. You win immediately." },
-    { status: ONLINE_UI_STATUS.SYNC_ERROR, expectedText: "Game state sync failed. Please try again." },
-    { status: ONLINE_UI_STATUS.SERVICE_UNAVAILABLE, expectedText: "Realtime service is unavailable. Reconnecting..." },
+    {
+      status: ONLINE_UI_STATUS.OPPONENT_LEFT,
+      expectedText: "Opponent left the match. You win immediately.",
+    },
+    {
+      status: ONLINE_UI_STATUS.SYNC_ERROR,
+      expectedText: "Game state sync failed. Please try again.",
+    },
+    {
+      status: ONLINE_UI_STATUS.SERVICE_UNAVAILABLE,
+      expectedText: "Realtime service is unavailable. Reconnecting...",
+    },
   ];
 
   it.each(cases)("renders $status state", ({ status, expectedText }) => {
@@ -38,7 +47,11 @@ describe("OnlineStatusBanner", () => {
 
   it("does not render a banner for move pending", () => {
     const { container } = renderWithProviders(
-      <OnlineStatusBanner status={ONLINE_UI_STATUS.MOVE_PENDING} opponentDisconnectSecondsLeft={null} error={null} />,
+      <OnlineStatusBanner
+        status={ONLINE_UI_STATUS.MOVE_PENDING}
+        opponentDisconnectSecondsLeft={null}
+        error={null}
+      />,
     );
 
     expect(container).toBeEmptyDOMElement();

@@ -119,7 +119,9 @@ describe("OnlinePlayPage", () => {
       },
     });
 
-    expect(screen.getByText("Realtime service is unavailable. Reconnecting...")).toBeInTheDocument();
+    expect(
+      screen.getByText("Realtime service is unavailable. Reconnecting..."),
+    ).toBeInTheDocument();
   });
 
   it("renders sync error state from socket errors", () => {

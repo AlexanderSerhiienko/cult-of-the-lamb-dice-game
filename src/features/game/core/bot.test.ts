@@ -59,11 +59,7 @@ describe("chooseBotColumn", () => {
   });
 
   it("hard mode evaluates lookahead and always returns available column", () => {
-    const botBoard: Board = [
-      [6, 6],
-      [2, 2],
-      [],
-    ];
+    const botBoard: Board = [[6, 6], [2, 2], []];
     const playerBoard: Board = [[], [1, 1], []];
 
     const mediumResult = chooseBotColumn({

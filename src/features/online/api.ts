@@ -19,7 +19,10 @@ export type RoomApiSnapshot = {
 
 export async function createRoom(): Promise<RoomApiSnapshot> {
   const response = await fetch("/api/rooms", { method: "POST" });
-  const data = (await response.json().catch(() => null)) as { room?: RoomApiSnapshot; error?: string } | null;
+  const data = (await response.json().catch(() => null)) as {
+    room?: RoomApiSnapshot;
+    error?: string;
+  } | null;
   if (!response.ok || !data?.room) {
     throw new Error(data?.error ?? "Failed to create room");
   }
@@ -30,7 +33,10 @@ export async function joinRoom(code: string): Promise<RoomApiSnapshot> {
   const response = await fetch(`/api/rooms/join/${code}`, {
     method: "POST",
   });
-  const data = (await response.json().catch(() => null)) as { room?: RoomApiSnapshot; error?: string } | null;
+  const data = (await response.json().catch(() => null)) as {
+    room?: RoomApiSnapshot;
+    error?: string;
+  } | null;
   if (!response.ok || !data?.room) {
     throw new Error(data?.error ?? "Failed to join room");
   }
@@ -39,7 +45,10 @@ export async function joinRoom(code: string): Promise<RoomApiSnapshot> {
 
 export async function leaveRoom(roomId: string): Promise<RoomApiSnapshot> {
   const response = await fetch(`/api/rooms/${roomId}/leave`, { method: "POST" });
-  const data = (await response.json().catch(() => null)) as { room?: RoomApiSnapshot; error?: string } | null;
+  const data = (await response.json().catch(() => null)) as {
+    room?: RoomApiSnapshot;
+    error?: string;
+  } | null;
   if (!response.ok || !data?.room) {
     throw new Error(data?.error ?? "Failed to leave room");
   }
@@ -51,9 +60,11 @@ export async function startMatch(roomId: string): Promise<{
   room: RoomApiSnapshot;
 }> {
   const response = await fetch(`/api/rooms/${roomId}/start`, { method: "POST" });
-  const data = (await response.json().catch(() => null)) as
-    | { room?: RoomApiSnapshot; matchId?: string; error?: string }
-    | null;
+  const data = (await response.json().catch(() => null)) as {
+    room?: RoomApiSnapshot;
+    matchId?: string;
+    error?: string;
+  } | null;
   if (!response.ok || !data?.room || !data?.matchId) {
     throw new Error(data?.error ?? "Failed to start match");
   }
@@ -65,7 +76,10 @@ export async function startMatch(roomId: string): Promise<{
 
 export async function fetchRoom(roomId: string): Promise<RoomApiSnapshot> {
   const response = await fetch(`/api/rooms/${roomId}`, { method: "GET", cache: "no-store" });
-  const data = (await response.json().catch(() => null)) as { room?: RoomApiSnapshot; error?: string } | null;
+  const data = (await response.json().catch(() => null)) as {
+    room?: RoomApiSnapshot;
+    error?: string;
+  } | null;
   if (!response.ok || !data?.room) {
     throw new Error(data?.error ?? "Failed to fetch room");
   }
@@ -77,9 +91,11 @@ export async function fetchRealtimeRoomToken(roomId: string): Promise<{
   realtimeUrl: string;
 }> {
   const response = await fetch(`/api/rooms/${roomId}/token`, { cache: "no-store" });
-  const data = (await response.json().catch(() => null)) as
-    | { token?: string; realtimeUrl?: string; error?: string }
-    | null;
+  const data = (await response.json().catch(() => null)) as {
+    token?: string;
+    realtimeUrl?: string;
+    error?: string;
+  } | null;
   if (!response.ok || !data?.token || !data.realtimeUrl) {
     throw new Error(data?.error ?? "Failed to issue realtime token");
   }

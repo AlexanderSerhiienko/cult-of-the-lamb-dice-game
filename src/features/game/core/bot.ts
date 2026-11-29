@@ -74,7 +74,8 @@ function evaluateMoves(params: {
 
     const botScore = scoreBoard(nextCurrentBoard);
     const playerScore = scoreBoard(nextOpponentBoard);
-    const removedDiceCount = playerBoard[columnIndex].length - nextOpponentBoard[columnIndex].length;
+    const removedDiceCount =
+      playerBoard[columnIndex].length - nextOpponentBoard[columnIndex].length;
     const immediateScore = botScore - playerScore + removedDiceCount * 3;
 
     return {
@@ -179,10 +180,7 @@ function evaluatePlayerTurn(params: {
   return worstBotOutcome;
 }
 
-function evaluateExpectedBotReply(params: {
-  botBoard: Board;
-  playerBoard: Board;
-}): number {
+function evaluateExpectedBotReply(params: { botBoard: Board; playerBoard: Board }): number {
   const { botBoard, playerBoard } = params;
   const botColumns = getAvailableColumns(botBoard);
 
@@ -216,18 +214,20 @@ function evaluateExpectedBotReply(params: {
   return outcomes.reduce((total, score) => total + score, 0) / outcomes.length;
 }
 
-function evaluateBoardAdvantage(params: {
-  botBoard: Board;
-  playerBoard: Board;
-}): number {
+function evaluateBoardAdvantage(params: { botBoard: Board; playerBoard: Board }): number {
   const { botBoard, playerBoard } = params;
   const botSpace = getAvailableColumns(botBoard).length;
   const playerSpace = getAvailableColumns(playerBoard).length;
 
-  return scoreBoard(botBoard) - scoreBoard(playerBoard) + (botSpace - playerSpace) * BOARD_SPACE_WEIGHT;
+  return (
+    scoreBoard(botBoard) - scoreBoard(playerBoard) + (botSpace - playerSpace) * BOARD_SPACE_WEIGHT
+  );
 }
 
-function pickBestImmediateColumn(evaluatedMoves: EvaluatedMove[], random: () => number): ColumnIndex {
+function pickBestImmediateColumn(
+  evaluatedMoves: EvaluatedMove[],
+  random: () => number,
+): ColumnIndex {
   const bestColumns: ColumnIndex[] = [];
   let bestScore = Number.NEGATIVE_INFINITY;
 

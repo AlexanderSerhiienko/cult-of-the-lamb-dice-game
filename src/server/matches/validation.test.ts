@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { parseCreateMatchResultRequest, parseLeaderboardQueryParams } from "@/server/matches/validation";
+import {
+  parseCreateMatchResultRequest,
+  parseLeaderboardQueryParams,
+} from "@/server/matches/validation";
 
 describe("parseCreateMatchResultRequest", () => {
   it("parses valid payload", () => {

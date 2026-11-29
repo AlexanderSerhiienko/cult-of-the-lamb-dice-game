@@ -112,7 +112,9 @@ export async function joinRoomByCode(input: JoinRoomInput): Promise<RoomSnapshot
   }
 
   const activeMembers = getActiveMembersCount(room);
-  const alreadyMember = room.members.some((member) => member.userId === input.userId && member.leftAt === null);
+  const alreadyMember = room.members.some(
+    (member) => member.userId === input.userId && member.leftAt === null,
+  );
   if (!alreadyMember && activeMembers >= MAX_ACTIVE_MEMBERS) {
     throw new RoomServiceError("Room is full", 409);
   }
@@ -253,7 +255,9 @@ async function persistOnlineMatchResults(snapshot: OnlineAuthoritativeSnapshot) 
   );
 }
 
-export async function submitOnlineMove(input: SubmitMoveInput): Promise<OnlineAuthoritativeSnapshot> {
+export async function submitOnlineMove(
+  input: SubmitMoveInput,
+): Promise<OnlineAuthoritativeSnapshot> {
   const match = await findMatchById(input.matchId);
   if (!match || !match.snapshot) {
     throw new RoomServiceError("Match not found", 404);

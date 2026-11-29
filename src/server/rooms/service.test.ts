@@ -164,10 +164,7 @@ describe("room service", () => {
       id: "match-1",
       roomId: "room-1",
       snapshot: {},
-      participants: [
-        { userId: "host-1" },
-        { userId: "player-2" },
-      ],
+      participants: [{ userId: "host-1" }, { userId: "player-2" }],
     } as never);
 
     const snapshot: OnlineAuthoritativeSnapshot = {

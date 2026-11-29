@@ -20,4 +20,3 @@ export async function POST(request: Request) {
   const matchId = await findCurrentMatchIdByRoomId(roomId);
   return NextResponse.json({ matchId });
 }
-

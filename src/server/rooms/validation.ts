@@ -42,7 +42,8 @@ export function parseSubmitMoveInput(payload: unknown): SubmitMoveInput {
     throw new Error("Invalid payload");
   }
 
-  const { roomId, matchId, userId, columnIndex, expectedRevision } = payload as Partial<SubmitMoveInput>;
+  const { roomId, matchId, userId, columnIndex, expectedRevision } =
+    payload as Partial<SubmitMoveInput>;
 
   if (typeof roomId !== "string" || !ROOM_ID_PATTERN.test(roomId)) {
     throw new Error("Invalid roomId");

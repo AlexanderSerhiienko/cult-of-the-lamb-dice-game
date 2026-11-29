@@ -1,6 +1,9 @@
 import { consumeInMemoryRateLimit } from "@/server/security/rate-limit-memory";
 import { createConsoleTelemetrySink } from "@/server/observability/telemetry";
-import { consumeUpstashRateLimit, isUpstashRateLimitConfigured } from "@/server/security/rate-limit-upstash";
+import {
+  consumeUpstashRateLimit,
+  isUpstashRateLimitConfigured,
+} from "@/server/security/rate-limit-upstash";
 
 export type RateLimitResult = {
   ok: boolean;

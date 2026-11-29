@@ -23,7 +23,9 @@ const signedIn = {
 
 describe("buildRoomInviteLink", () => {
   it("builds the join link from the origin and an upper-cased code", () => {
-    expect(buildRoomInviteLink("https://example.com/", " abc123 ")).toBe("https://example.com/online/join/ABC123");
+    expect(buildRoomInviteLink("https://example.com/", " abc123 ")).toBe(
+      "https://example.com/online/join/ABC123",
+    );
   });
 });
 
@@ -70,8 +72,13 @@ describe("JoinRoomByLinkPage", () => {
       session: signedIn,
     });
 
-    expect(await screen.findByText("Could not join room ABC123: Room is full.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Create or join another room" })).toHaveAttribute("href", "/online");
+    expect(
+      await screen.findByText("Could not join room ABC123: Room is full."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Create or join another room" })).toHaveAttribute(
+      "href",
+      "/online",
+    );
   });
 
   it("rejects a malformed code without calling the server", () => {
@@ -82,7 +89,9 @@ describe("JoinRoomByLinkPage", () => {
       session: signedIn,
     });
 
-    expect(screen.getByText("This invite link is broken. Ask your friend for a new one.")).toBeInTheDocument();
+    expect(
+      screen.getByText("This invite link is broken. Ask your friend for a new one."),
+    ).toBeInTheDocument();
     expect(mockJoinRoom).not.toHaveBeenCalled();
   });
 });

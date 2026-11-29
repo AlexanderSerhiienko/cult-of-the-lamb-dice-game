@@ -33,7 +33,11 @@ export function useMatchReportEffect() {
   const setReportStatus = useGameStore((state) => state.setReportStatus);
 
   useEffect(() => {
-    if (phase !== GAME_PHASE.FINISHED || gameMode !== GAME_MODE.PVB || reportStatus !== MATCH_REPORT_STATUS.PENDING) {
+    if (
+      phase !== GAME_PHASE.FINISHED ||
+      gameMode !== GAME_MODE.PVB ||
+      reportStatus !== MATCH_REPORT_STATUS.PENDING
+    ) {
       return;
     }
 
@@ -85,5 +89,15 @@ export function useMatchReportEffect() {
           reportError: error instanceof Error ? error.message : "Failed to report match",
         });
       });
-  }, [authStatus, gameMode, matchId, phase, reportStatus, seatScores.seat1, seatScores.seat2, setReportStatus, winner]);
+  }, [
+    authStatus,
+    gameMode,
+    matchId,
+    phase,
+    reportStatus,
+    seatScores.seat1,
+    seatScores.seat2,
+    setReportStatus,
+    winner,
+  ]);
 }

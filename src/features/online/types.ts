@@ -108,7 +108,9 @@ export function deriveOnlineUiStatus(params: {
 
   if (isSeatUnknown) {
     if (isTransportUnavailable) {
-      return hasRecoverableError ? ONLINE_UI_STATUS.SERVICE_UNAVAILABLE : ONLINE_UI_STATUS.RECONNECTING;
+      return hasRecoverableError
+        ? ONLINE_UI_STATUS.SERVICE_UNAVAILABLE
+        : ONLINE_UI_STATUS.RECONNECTING;
     }
 
     return ONLINE_UI_STATUS.LOADING;

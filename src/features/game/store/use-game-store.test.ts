@@ -267,5 +267,4 @@ describe("useGameStore", () => {
     expect(state.reportedAt).toBe(123);
     expect(state.reportError).toBeNull();
   });
-
 });

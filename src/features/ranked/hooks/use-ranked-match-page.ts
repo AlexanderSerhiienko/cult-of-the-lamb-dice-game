@@ -70,7 +70,8 @@ export function useRankedMatchPage(matchId: string | string[] | undefined) {
   };
 
   useEffect(() => {
-    const hasLiveDeadline = socket.turnDeadlineMs !== null || socket.opponentDisconnectDeadlineMs !== null;
+    const hasLiveDeadline =
+      socket.turnDeadlineMs !== null || socket.opponentDisconnectDeadlineMs !== null;
     if (!hasLiveDeadline) {
       return;
     }
@@ -116,7 +117,9 @@ export function useRankedMatchPage(matchId: string | string[] | undefined) {
       ? null
       : Math.max(0, Math.ceil((socket.opponentDisconnectDeadlineMs - nowMs) / 1000));
   const turnSecondsLeft =
-    socket.turnDeadlineMs === null ? null : Math.max(0, Math.ceil((socket.turnDeadlineMs - nowMs) / 1000));
+    socket.turnDeadlineMs === null
+      ? null
+      : Math.max(0, Math.ceil((socket.turnDeadlineMs - nowMs) / 1000));
   const isMyTurn = Boolean(userId && turnUserId === userId);
 
   return {

@@ -103,7 +103,9 @@ export function ActiveMatchAction() {
   }
 
   return (
-    <MenuActionButton href={`/online/room/${activeMatch.roomId}/play?matchId=${activeMatch.matchId}`}>
+    <MenuActionButton
+      href={`/online/room/${activeMatch.roomId}/play?matchId=${activeMatch.matchId}`}
+    >
       {getReconnectCtaLabel({
         reconnectDeadlineMs: activeMatch.reconnectDeadlineMs,
         nowMs,

@@ -1,4 +1,13 @@
-import { GameMatchEndReason, GameMatchEventType, GameMatchStatus, MatchMode, Prisma, RoomMemberRole, RoomStatus, RoomVisibility } from "@prisma/client";
+import {
+  GameMatchEndReason,
+  GameMatchEventType,
+  GameMatchStatus,
+  MatchMode,
+  Prisma,
+  RoomMemberRole,
+  RoomStatus,
+  RoomVisibility,
+} from "@prisma/client";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/server/db/prisma";
 import { createInitialOnlineSnapshot } from "@/server/rooms/authoritative-engine";
@@ -47,10 +56,7 @@ export async function findRankedProfileByUserId(userId: string) {
   });
 }
 
-function getOutcomeForSeat(params: {
-  winner: "seat1" | "seat2" | "draw" | null;
-  seat: 1 | 2;
-}) {
+function getOutcomeForSeat(params: { winner: "seat1" | "seat2" | "draw" | null; seat: 1 | 2 }) {
   const { winner, seat } = params;
 
   if (winner === "draw" || winner === null) {
@@ -68,7 +74,9 @@ function generateInternalRankedCode() {
   return `RK${randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`;
 }
 
-function readRankedSnapshotMeta(snapshot: Prisma.JsonValue | null): RankedRealtimeSnapshotMeta | null {
+function readRankedSnapshotMeta(
+  snapshot: Prisma.JsonValue | null,
+): RankedRealtimeSnapshotMeta | null {
   if (!snapshot || typeof snapshot !== "object") {
     return null;
   }
@@ -91,7 +99,8 @@ function isActiveRankedSnapshot(snapshot: Prisma.JsonValue | null) {
 }
 
 function getReconnectDeadlineMs(snapshot: Prisma.JsonValue | null, userId: string) {
-  const reconnectDeadlineRaw = readRankedSnapshotMeta(snapshot)?.connectionStates?.[userId]?.reconnectDeadlineMs;
+  const reconnectDeadlineRaw =
+    readRankedSnapshotMeta(snapshot)?.connectionStates?.[userId]?.reconnectDeadlineMs;
 
   if (typeof reconnectDeadlineRaw !== "number" || reconnectDeadlineRaw <= Date.now()) {
     return null;
@@ -239,7 +248,9 @@ export async function createRankedRoomAndMatch(params: {
   });
 }
 
-export async function findActiveRankedMatchForUser(userId: string): Promise<RankedSessionLookup | null> {
+export async function findActiveRankedMatchForUser(
+  userId: string,
+): Promise<RankedSessionLookup | null> {
   const membership = await prisma.roomMember.findFirst({
     where: {
       userId,
@@ -397,8 +408,10 @@ export async function persistRankedMatchResult(params: {
       data: {
         rankedMmr: seat1Result.mmrAfter,
         rankedWins: seat1Result.outcome === RANKED_MATCH_OUTCOME.WIN ? { increment: 1 } : undefined,
-        rankedLosses: seat1Result.outcome === RANKED_MATCH_OUTCOME.LOSE ? { increment: 1 } : undefined,
-        rankedDraws: seat1Result.outcome === RANKED_MATCH_OUTCOME.DRAW ? { increment: 1 } : undefined,
+        rankedLosses:
+          seat1Result.outcome === RANKED_MATCH_OUTCOME.LOSE ? { increment: 1 } : undefined,
+        rankedDraws:
+          seat1Result.outcome === RANKED_MATCH_OUTCOME.DRAW ? { increment: 1 } : undefined,
       },
     }),
     prisma.user.update({
@@ -406,8 +419,10 @@ export async function persistRankedMatchResult(params: {
       data: {
         rankedMmr: seat2Result.mmrAfter,
         rankedWins: seat2Result.outcome === RANKED_MATCH_OUTCOME.WIN ? { increment: 1 } : undefined,
-        rankedLosses: seat2Result.outcome === RANKED_MATCH_OUTCOME.LOSE ? { increment: 1 } : undefined,
-        rankedDraws: seat2Result.outcome === RANKED_MATCH_OUTCOME.DRAW ? { increment: 1 } : undefined,
+        rankedLosses:
+          seat2Result.outcome === RANKED_MATCH_OUTCOME.LOSE ? { increment: 1 } : undefined,
+        rankedDraws:
+          seat2Result.outcome === RANKED_MATCH_OUTCOME.DRAW ? { increment: 1 } : undefined,
       },
     }),
     prisma.gameMatch.update({

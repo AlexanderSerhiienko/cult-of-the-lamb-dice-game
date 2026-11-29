@@ -4,4 +4,3 @@ export function requireRealtimeInternal(request: Request): boolean {
 
   return providedSecret === expectedSecret;
 }
-

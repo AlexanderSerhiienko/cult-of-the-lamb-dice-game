@@ -16,16 +16,22 @@ describe("Home page", () => {
     expect(screen.getByRole("link", { name: "Local PvP" })).toHaveAttribute("href", "/game/local");
     expect(screen.getByRole("button", { name: "Private PvP (sign in required)" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Ranked (sign in required)" })).toBeDisabled();
-    expect(screen.getByRole("link", { name: "Leaderboard" })).toHaveAttribute("href", "/leaderboard");
+    expect(screen.getByRole("link", { name: "Leaderboard" })).toHaveAttribute(
+      "href",
+      "/leaderboard",
+    );
     expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/settings");
     expect(screen.getByText("How to play")).toBeInTheDocument();
-    expect(screen.getByText(/A die rolls automatically at the start of your turn/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/A die rolls automatically at the start of your turn/),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /active match/i })).not.toBeInTheDocument();
   });
 
   it("surfaces the active match CTA for authenticated users", async () => {
     vi.spyOn(global, "fetch").mockImplementation((input) => {
-      const url = typeof input === "string" ? input : input instanceof Request ? input.url : String(input);
+      const url =
+        typeof input === "string" ? input : input instanceof Request ? input.url : String(input);
 
       if (url.includes("/api/ranked/profile")) {
         return Promise.resolve(

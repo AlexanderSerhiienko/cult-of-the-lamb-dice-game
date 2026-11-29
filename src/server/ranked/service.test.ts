@@ -7,7 +7,11 @@ vi.mock("@/server/ranked/repository", () => ({
 }));
 
 import { MatchServiceError } from "@/server/matches/service";
-import { finalizeRankedMatch, getRankedMatchResult, getRankedProfile } from "@/server/ranked/service";
+import {
+  finalizeRankedMatch,
+  getRankedMatchResult,
+  getRankedProfile,
+} from "@/server/ranked/service";
 import { RANK_TIER } from "@/server/ranked/types";
 import * as rankedRepository from "@/server/ranked/repository";
 

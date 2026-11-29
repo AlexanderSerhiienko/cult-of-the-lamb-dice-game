@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/server/rooms/service", async () => {
-  const actual = await vi.importActual<typeof import("@/server/rooms/service")>("@/server/rooms/service");
+  const actual =
+    await vi.importActual<typeof import("@/server/rooms/service")>("@/server/rooms/service");
 
   return {
     ...actual,

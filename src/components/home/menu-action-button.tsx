@@ -9,14 +9,7 @@ type MenuActionButtonProps = {
 
 export function MenuActionButton({ children, href, disabled = false }: MenuActionButtonProps) {
   return (
-    <ActionButton
-      href={href}
-      disabled={disabled}
-      variant="menu"
-      size="lg"
-      shape="xl"
-      fullWidth
-    >
+    <ActionButton href={href} disabled={disabled} variant="menu" size="lg" shape="xl" fullWidth>
       {children}
     </ActionButton>
   );

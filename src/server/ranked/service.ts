@@ -38,10 +38,7 @@ export async function getRankedProfile(params: { userId: string }): Promise<Rank
   };
 }
 
-export async function createRankedMatch(params: {
-  seat1UserId: string;
-  seat2UserId: string;
-}) {
+export async function createRankedMatch(params: { seat1UserId: string; seat2UserId: string }) {
   const { seat1UserId, seat2UserId } = params;
 
   if (!seat1UserId || !seat2UserId) {

@@ -48,8 +48,8 @@ export default function OnlineEntryPage() {
         backHref="/"
         backInsetClassName="left-4 top-4 sm:left-6 sm:top-6"
       >
-          <h1 className="text-xl font-semibold text-slate-100">Online private rooms</h1>
-          <p className="mt-3 text-sm text-slate-400">Sign in first to create or join online rooms.</p>
+        <h1 className="text-xl font-semibold text-slate-100">Online private rooms</h1>
+        <p className="mt-3 text-sm text-slate-400">Sign in first to create or join online rooms.</p>
       </PagePanel>
     );
   }
@@ -61,37 +61,35 @@ export default function OnlineEntryPage() {
       backHref="/"
       backInsetClassName="left-4 top-4 sm:left-6 sm:top-6"
     >
-        <h1 className="text-xl font-semibold text-slate-100">Online private rooms</h1>
-        <p className="mt-2 text-sm text-slate-400">Create a room and send the invite link or code to a friend.</p>
+      <h1 className="text-xl font-semibold text-slate-100">Online private rooms</h1>
+      <p className="mt-2 text-sm text-slate-400">
+        Create a room and send the invite link or code to a friend.
+      </p>
 
-        <div className="mt-5 flex flex-col gap-3">
+      <div className="mt-5 flex flex-col gap-3">
+        <ActionButton onClick={handleCreate} disabled={loading} variant="accent">
+          Create room
+        </ActionButton>
+
+        <div className="flex gap-2">
+          <input
+            value={joinCode}
+            onChange={(event) => setJoinCode(event.target.value.toUpperCase())}
+            placeholder="ROOM CODE"
+            className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none"
+            maxLength={6}
+          />
           <ActionButton
-            onClick={handleCreate}
-            disabled={loading}
-            variant="accent"
+            onClick={handleJoin}
+            disabled={loading || joinCode.length !== 6}
+            variant="neutral"
           >
-            Create room
+            Join
           </ActionButton>
-
-          <div className="flex gap-2">
-            <input
-              value={joinCode}
-              onChange={(event) => setJoinCode(event.target.value.toUpperCase())}
-              placeholder="ROOM CODE"
-              className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none"
-              maxLength={6}
-            />
-            <ActionButton
-              onClick={handleJoin}
-              disabled={loading || joinCode.length !== 6}
-              variant="neutral"
-            >
-              Join
-            </ActionButton>
-          </div>
         </div>
+      </div>
 
-        {error ? <p className="mt-4 text-sm text-rose-300">{error}</p> : null}
+      {error ? <p className="mt-4 text-sm text-rose-300">{error}</p> : null}
     </PagePanel>
   );
 }

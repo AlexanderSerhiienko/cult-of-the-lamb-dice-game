@@ -70,9 +70,12 @@ export default function OnlineRoomLobbyPage() {
   );
   const isHost = userId !== null && room?.room.hostId === userId;
   const isMatchStarting = Boolean(room?.currentMatchId);
-  const canStart = Boolean(isHost && activeMembers.length === 2 && !isStarting && !isLeaving && !isMatchStarting);
+  const canStart = Boolean(
+    isHost && activeMembers.length === 2 && !isStarting && !isLeaving && !isMatchStarting,
+  );
   const copyButtonLabel = copyState === LOBBY_COPY_STATE.COPIED ? "Copied" : "Copy code";
-  const copyLinkButtonLabel = linkCopyState === LOBBY_COPY_STATE.COPIED ? "Link copied" : "Copy invite link";
+  const copyLinkButtonLabel =
+    linkCopyState === LOBBY_COPY_STATE.COPIED ? "Link copied" : "Copy invite link";
   const inviteLink = room ? buildRoomInviteLink(window.location.origin, room.room.code) : "";
   const startButtonLabel = isStarting || isMatchStarting ? "Starting..." : "Start match";
   const leaveDisabled = isLeaving || isStarting || isMatchStarting;
@@ -188,9 +191,13 @@ export default function OnlineRoomLobbyPage() {
           {copyLinkButtonLabel}
         </ActionButton>
       </div>
-      <p className="mt-2 text-sm text-slate-400">Send the invite link or the code to another player.</p>
+      <p className="mt-2 text-sm text-slate-400">
+        Send the invite link or the code to another player.
+      </p>
       {showCopyError ? (
-        <p className="mt-2 text-sm text-rose-300">Could not copy room code. Please copy it manually.</p>
+        <p className="mt-2 text-sm text-rose-300">
+          Could not copy room code. Please copy it manually.
+        </p>
       ) : null}
       {linkCopyState === LOBBY_COPY_STATE.FAILED ? (
         <p className="mt-2 break-all text-sm text-rose-300">
@@ -198,7 +205,9 @@ export default function OnlineRoomLobbyPage() {
         </p>
       ) : null}
       {showMatchStartingNotice ? (
-        <p className="mt-3 text-sm font-medium text-cyan-300">Match is starting. Connecting both players...</p>
+        <p className="mt-3 text-sm font-medium text-cyan-300">
+          Match is starting. Connecting both players...
+        </p>
       ) : null}
 
       <ul className="mt-5 space-y-2 text-sm text-slate-200">
@@ -210,18 +219,10 @@ export default function OnlineRoomLobbyPage() {
       </ul>
 
       <div className="mt-6 flex flex-wrap gap-3">
-        <ActionButton
-          onClick={handleStart}
-          disabled={!canStart}
-          variant="accent"
-        >
+        <ActionButton onClick={handleStart} disabled={!canStart} variant="accent">
           {startButtonLabel}
         </ActionButton>
-        <ActionButton
-          onClick={handleLeave}
-          disabled={leaveDisabled}
-          variant="neutral"
-        >
+        <ActionButton onClick={handleLeave} disabled={leaveDisabled} variant="neutral">
           {isLeaving ? "Leaving..." : "Leave room"}
         </ActionButton>
       </div>

@@ -1,7 +1,10 @@
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { GAME_MODE } from "@/features/game/core/types";
 import { createGameStoreActions } from "@/features/game/store/actions/create-game-store-actions";
-import { createDefaultGameStoreDependencies, type GameStoreDependencies } from "@/features/game/store/game-store-deps";
+import {
+  createDefaultGameStoreDependencies,
+  type GameStoreDependencies,
+} from "@/features/game/store/game-store-deps";
 import { createInitialGameStoreState } from "@/features/game/store/state/create-initial-game-store-state";
 import { readBotDifficulty } from "@/features/game/store/storage/bot-difficulty-storage";
 import { readSoundEnabled } from "@/features/game/store/storage/sound-storage";

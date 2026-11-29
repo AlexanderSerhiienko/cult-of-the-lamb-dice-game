@@ -1,7 +1,10 @@
 import { createContext, createElement, useContext, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
 import { GAME_MODE } from "@/features/game/core/types";
-import { createGameStore, type CreateGameStoreOptions } from "@/features/game/store/create-game-store";
+import {
+  createGameStore,
+  type CreateGameStoreOptions,
+} from "@/features/game/store/create-game-store";
 import { createInitialGameStoreState } from "@/features/game/store/state/create-initial-game-store-state";
 import type { GameStore } from "@/features/game/store/types/game-store";
 
@@ -15,7 +18,7 @@ type UseGameStore = {
   subscribe: typeof defaultGameStore.subscribe;
 };
 
-const useGameStoreBase = <T,>(selector: (state: GameStore) => T) => {
+const useGameStoreBase = <T>(selector: (state: GameStore) => T) => {
   const scopedStore = useContext(GameStoreContext) ?? defaultGameStore;
   return useStore(scopedStore, selector);
 };

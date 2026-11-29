@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { consumeInMemoryRateLimit, resetInMemoryRateLimitBuckets } from "@/server/security/rate-limit-memory";
+import {
+  consumeInMemoryRateLimit,
+  resetInMemoryRateLimitBuckets,
+} from "@/server/security/rate-limit-memory";
 import { consumeRateLimit } from "@/server/security/rate-limit";
 import * as upstashRateLimit from "@/server/security/rate-limit-upstash";
 

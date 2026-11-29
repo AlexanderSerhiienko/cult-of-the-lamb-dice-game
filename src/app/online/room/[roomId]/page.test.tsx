@@ -15,18 +15,20 @@ vi.mock("@/features/online/api", () => ({
   startMatch: (roomId: string) => mockStartMatch(roomId),
 }));
 
-function createRoomSnapshot(overrides?: Partial<{
-  hostId: string;
-  currentMatchId: string | null;
-  members: Array<{
-    userId: string;
-    role: "HOST" | "PLAYER";
-    joinedAt: string;
-    leftAt: string | null;
-    name: string | null;
-    email: string | null;
-  }>;
-}>) {
+function createRoomSnapshot(
+  overrides?: Partial<{
+    hostId: string;
+    currentMatchId: string | null;
+    members: Array<{
+      userId: string;
+      role: "HOST" | "PLAYER";
+      joinedAt: string;
+      leftAt: string | null;
+      name: string | null;
+      email: string | null;
+    }>;
+  }>,
+) {
   return {
     room: {
       id: "room-1",
@@ -35,26 +37,24 @@ function createRoomSnapshot(overrides?: Partial<{
       hostId: overrides?.hostId ?? "user-1",
       createdAt: "2026-03-17T00:00:00.000Z",
     },
-    members:
-      overrides?.members ??
-      [
-        {
-          userId: "user-1",
-          role: "HOST" as const,
-          joinedAt: "2026-03-17T00:00:00.000Z",
-          leftAt: null,
-          name: "Alex",
-          email: "alex@example.com",
-        },
-        {
-          userId: "user-2",
-          role: "PLAYER" as const,
-          joinedAt: "2026-03-17T00:00:05.000Z",
-          leftAt: null,
-          name: "Sam",
-          email: "sam@example.com",
-        },
-      ],
+    members: overrides?.members ?? [
+      {
+        userId: "user-1",
+        role: "HOST" as const,
+        joinedAt: "2026-03-17T00:00:00.000Z",
+        leftAt: null,
+        name: "Alex",
+        email: "alex@example.com",
+      },
+      {
+        userId: "user-2",
+        role: "PLAYER" as const,
+        joinedAt: "2026-03-17T00:00:05.000Z",
+        leftAt: null,
+        name: "Sam",
+        email: "sam@example.com",
+      },
+    ],
     currentMatchId: overrides?.currentMatchId ?? null,
   };
 }
@@ -231,6 +231,8 @@ describe("OnlineRoomLobbyPage", () => {
       expect(screen.getByRole("button", { name: "Link copied" })).toBeInTheDocument();
     });
     const code = createRoomSnapshot().room.code;
-    await expect(navigator.clipboard.readText()).resolves.toBe(`${window.location.origin}/online/join/${code}`);
+    await expect(navigator.clipboard.readText()).resolves.toBe(
+      `${window.location.origin}/online/join/${code}`,
+    );
   });
 });

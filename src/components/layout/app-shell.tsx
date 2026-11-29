@@ -44,20 +44,19 @@ function getShellRouteContext(pathname: string) {
     showOnlineActions: isOnlinePlayRoute,
     showRankedSegment: !isRankedRoute && !isRankedMatchRoute && !isOnlinePlayRoute,
     onlineRoomId: isOnlinePlayRoute ? getOnlineRoomId(pathname) : null,
-    contextLabel:
-      isOnlinePlayRoute
-        ? "Online match"
-        : isOnlineLobbyRoute
-          ? "Online room"
-          : isOnlineEntryRoute
-            ? "Online"
-            : isRankedMatchRoute
-              ? "Ranked match"
-              : isRankedRoute
-                ? "Ranked"
-                : isGameRoute
-                  ? "Game"
-                  : null,
+    contextLabel: isOnlinePlayRoute
+      ? "Online match"
+      : isOnlineLobbyRoute
+        ? "Online room"
+        : isOnlineEntryRoute
+          ? "Online"
+          : isRankedMatchRoute
+            ? "Ranked match"
+            : isRankedRoute
+              ? "Ranked"
+              : isGameRoute
+                ? "Game"
+                : null,
   };
 }
 
@@ -95,7 +94,10 @@ export function AppShell({ children }: AppShellProps) {
       <header className="border-b border-slate-800/80 bg-slate-950/70 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-6 py-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-center gap-3">
-            <Link href="/" className="shrink-0 text-lg font-semibold tracking-[0.08em] text-slate-100">
+            <Link
+              href="/"
+              className="shrink-0 text-lg font-semibold tracking-[0.08em] text-slate-100"
+            >
               Knucklebones
             </Link>
             {routeContext.contextLabel ? (
@@ -106,7 +108,7 @@ export function AppShell({ children }: AppShellProps) {
           </div>
 
           <div className="flex flex-1 flex-col gap-3 lg:min-w-0 lg:flex-row lg:items-center lg:justify-end">
-            {(routeContext.showGameActions || routeContext.showOnlineActions) ? (
+            {routeContext.showGameActions || routeContext.showOnlineActions ? (
               <div className="flex min-w-0 items-center justify-start rounded-2xl border border-slate-800/80 bg-slate-900/70 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.02)] lg:justify-center">
                 {routeContext.showGameActions ? (
                   <GameHeaderActions

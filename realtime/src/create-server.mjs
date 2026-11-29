@@ -1,6 +1,10 @@
 import { createServer } from "node:http";
 import { Server } from "socket.io";
-import { applyAuthoritativeMove, applyDisconnectForfeit, canUserMove } from "./engine/authoritative-engine.mjs";
+import {
+  applyAuthoritativeMove,
+  applyDisconnectForfeit,
+  canUserMove,
+} from "./engine/authoritative-engine.mjs";
 import { LatencyMetrics } from "./metrics/latency-metrics.mjs";
 import { createConsoleTelemetrySink } from "./observability/telemetry.mjs";
 import { verifyRoomToken as defaultVerifyRoomToken } from "./auth/verify-token.mjs";
@@ -15,7 +19,11 @@ import {
   resolveRankedTurnDeadline,
   withRankedRealtimeState,
 } from "./ranked/runtime.mjs";
-import { CONNECTION_STATE_STATUS, ONLINE_SOCKET_EVENT, PEER_CONNECTION_REASON } from "./socket-events.mjs";
+import {
+  CONNECTION_STATE_STATUS,
+  ONLINE_SOCKET_EVENT,
+  PEER_CONNECTION_REASON,
+} from "./socket-events.mjs";
 
 const DEFAULT_FETCH_TIMEOUT_MS = 5_000;
 const DEFAULT_FETCH_RETRIES = 2;
@@ -262,10 +270,13 @@ function withConnectedConnectionState(snapshot, userId) {
 
 export function createRealtimeServer(options = {}) {
   const origin = options.origin ?? process.env.WEB_ORIGIN ?? "http://localhost:3000";
-  const gracePeriodMs = options.gracePeriodMs ?? Number(process.env.REALTIME_GRACE_PERIOD_MS || 60_000);
+  const gracePeriodMs =
+    options.gracePeriodMs ?? Number(process.env.REALTIME_GRACE_PERIOD_MS || 60_000);
   const webApiUrl = options.webApiUrl ?? process.env.WEB_API_URL ?? "http://localhost:3000";
   const internalSecret =
-    options.internalSecret ?? process.env.REALTIME_INTERNAL_SECRET ?? "dev-realtime-internal-secret";
+    options.internalSecret ??
+    process.env.REALTIME_INTERNAL_SECRET ??
+    "dev-realtime-internal-secret";
   const verifyRoomToken = options.verifyRoomToken ?? defaultVerifyRoomToken;
   const roomManager = options.roomManager ?? new RoomManager();
   const rankedQueueManager = options.rankedQueueManager ?? new RankedQueueManager();
@@ -274,16 +285,19 @@ export function createRealtimeServer(options = {}) {
   const moveLatencyMetrics =
     options.moveLatencyMetrics ?? new LatencyMetrics("move_submit_to_move_applied", 20, telemetry);
   const syncLatencyMetrics =
-    options.syncLatencyMetrics ?? new LatencyMetrics("sync_request_to_sync_response", 20, telemetry);
+    options.syncLatencyMetrics ??
+    new LatencyMetrics("sync_request_to_sync_response", 20, telemetry);
   const fetchers =
     options.fetchers ?? defaultFetchers({ webApiUrl, internalSecret, telemetry, fetchImpl });
   const checkWebApiReady =
     options.checkWebApiReady ??
     (() => defaultCheckWebApiReady({ webApiUrl, fetchImpl, telemetry }));
-  const staleCleanupIntervalMs = options.staleCleanupIntervalMs ?? DEFAULT_STALE_CLEANUP_INTERVAL_MS;
+  const staleCleanupIntervalMs =
+    options.staleCleanupIntervalMs ?? DEFAULT_STALE_CLEANUP_INTERVAL_MS;
   const staleRoomMs = options.staleRoomMs ?? DEFAULT_STALE_ROOM_MS;
   const staleMatchMs = options.staleMatchMs ?? DEFAULT_STALE_MATCH_MS;
-  const rankedMatchmakingIntervalMs = options.rankedMatchmakingIntervalMs ?? DEFAULT_RANKED_MATCHMAKING_INTERVAL_MS;
+  const rankedMatchmakingIntervalMs =
+    options.rankedMatchmakingIntervalMs ?? DEFAULT_RANKED_MATCHMAKING_INTERVAL_MS;
   const configValid = Boolean(origin && webApiUrl && internalSecret);
   const randomFn = options.randomFn ?? Math.random;
   const rankedTurnTimeouts = new Map();
@@ -308,7 +322,13 @@ export function createRealtimeServer(options = {}) {
 
   async function handleRankedTurnTimeout({ roomId, matchId }) {
     const snapshot = roomManager.getMatch(matchId);
-    if (!snapshot || !isRankedSnapshot(snapshot) || snapshot.winner || !snapshot.turnUserId || !snapshot.currentRoll) {
+    if (
+      !snapshot ||
+      !isRankedSnapshot(snapshot) ||
+      snapshot.winner ||
+      !snapshot.turnUserId ||
+      !snapshot.currentRoll
+    ) {
       clearRankedTurnTimeout(matchId);
       return;
     }
@@ -324,7 +344,8 @@ export function createRealtimeServer(options = {}) {
       randomFn,
       applyAuthoritativeMove,
       isTurnPlayerDisconnected: isTurnPlayerDisconnected(roomId, snapshot),
-      isNextTurnPlayerDisconnected: (nextSnapshot) => isTurnPlayerDisconnected(roomId, nextSnapshot),
+      isNextTurnPlayerDisconnected: (nextSnapshot) =>
+        isTurnPlayerDisconnected(roomId, nextSnapshot),
     });
 
     if (!timeoutResult) {
@@ -378,7 +399,12 @@ export function createRealtimeServer(options = {}) {
   function scheduleRankedTurnTimeout({ roomId, matchId, snapshot }) {
     clearRankedTurnTimeout(matchId);
 
-    if (!isRankedSnapshot(snapshot) || snapshot.winner || !snapshot.turnUserId || !snapshot.currentRoll) {
+    if (
+      !isRankedSnapshot(snapshot) ||
+      snapshot.winner ||
+      !snapshot.turnUserId ||
+      !snapshot.currentRoll
+    ) {
       return;
     }
 
@@ -410,7 +436,10 @@ export function createRealtimeServer(options = {}) {
       return;
     }
 
-    if (request.url === "/ranked/queue" && (request.method === "POST" || request.method === "DELETE")) {
+    if (
+      request.url === "/ranked/queue" &&
+      (request.method === "POST" || request.method === "DELETE")
+    ) {
       const providedSecret = request.headers["x-realtime-internal-secret"];
       if (providedSecret !== internalSecret) {
         response.writeHead(403, { "Content-Type": "application/json" });
@@ -681,7 +710,11 @@ export function createRealtimeServer(options = {}) {
     const userId = socket.data.userId;
 
     socket.join(roomId);
-    const { state: connectState, transitionedToConnected } = roomManager.connectPlayer(roomId, userId, socket.id);
+    const { state: connectState, transitionedToConnected } = roomManager.connectPlayer(
+      roomId,
+      userId,
+      socket.id,
+    );
     if (transitionedToConnected) {
       io.to(roomId).emit(ONLINE_SOCKET_EVENT.PEER_CONNECTION_STATE, {
         roomId,
@@ -704,7 +737,9 @@ export function createRealtimeServer(options = {}) {
         return;
       }
       if (await fetchers.hasPlayerLeftMatch({ roomId, userId })) {
-        socket.emit(ONLINE_SOCKET_EVENT.ERROR, { message: "You are no longer a member of this room" });
+        socket.emit(ONLINE_SOCKET_EVENT.ERROR, {
+          message: "You are no longer a member of this room",
+        });
         socket.disconnect(true);
         return;
       }
@@ -769,7 +804,9 @@ export function createRealtimeServer(options = {}) {
       }
 
       const deltaEvents =
-        snapshot.revision > lastSeenRevision ? [{ revision: snapshot.revision, type: "snapshot" }] : [];
+        snapshot.revision > lastSeenRevision
+          ? [{ revision: snapshot.revision, type: "snapshot" }]
+          : [];
       socket.emit(ONLINE_SOCKET_EVENT.SYNC_RESPONSE, {
         roomId,
         matchId,
@@ -796,8 +833,10 @@ export function createRealtimeServer(options = {}) {
       const matchId = payload && typeof payload.matchId === "string" ? payload.matchId : null;
       const expectedRevision =
         payload && typeof payload.expectedRevision === "number" ? payload.expectedRevision : -1;
-      const columnIndex = payload && typeof payload.columnIndex === "number" ? payload.columnIndex : -1;
-      const clientMoveId = payload && typeof payload.clientMoveId === "string" ? payload.clientMoveId : "";
+      const columnIndex =
+        payload && typeof payload.columnIndex === "number" ? payload.columnIndex : -1;
+      const clientMoveId =
+        payload && typeof payload.clientMoveId === "string" ? payload.clientMoveId : "";
 
       if (!matchId || (columnIndex !== 0 && columnIndex !== 1 && columnIndex !== 2)) {
         socket.emit(
@@ -911,13 +950,12 @@ export function createRealtimeServer(options = {}) {
 
       if (isRankedSnapshot(nextSnapshot)) {
         nextSnapshot = withRankedRealtimeState(nextSnapshot, {
-          turnDeadlineMs:
-            nextSnapshot.winner
-              ? null
-              : resolveRankedTurnDeadline({
-                  snapshot: nextSnapshot,
-                  isTurnPlayerDisconnected: isTurnPlayerDisconnected(roomId, nextSnapshot),
-                }),
+          turnDeadlineMs: nextSnapshot.winner
+            ? null
+            : resolveRankedTurnDeadline({
+                snapshot: nextSnapshot,
+                isTurnPlayerDisconnected: isTurnPlayerDisconnected(roomId, nextSnapshot),
+              }),
           timeoutStrikes: getTimeoutStrikes(snapshot),
         });
       }
@@ -925,21 +963,21 @@ export function createRealtimeServer(options = {}) {
       const naturalEndReason =
         nextSnapshot.winner === "draw" ? "DRAW" : nextSnapshot.winner ? "NORMAL" : undefined;
 
-        try {
-          await fetchers.persistMatchState({
-            roomId,
-            matchId,
-            snapshot: nextSnapshot,
-            finished: Boolean(nextSnapshot.winner),
-            endedBy: naturalEndReason,
-          });
-          telemetry.trackEvent("match_state.persisted", {
-            roomId,
-            matchId,
-            revision: nextSnapshot.revision,
-            finished: Boolean(nextSnapshot.winner),
-          });
-        } catch (error) {
+      try {
+        await fetchers.persistMatchState({
+          roomId,
+          matchId,
+          snapshot: nextSnapshot,
+          finished: Boolean(nextSnapshot.winner),
+          endedBy: naturalEndReason,
+        });
+        telemetry.trackEvent("match_state.persisted", {
+          roomId,
+          matchId,
+          revision: nextSnapshot.revision,
+          finished: Boolean(nextSnapshot.winner),
+        });
+      } catch (error) {
         socket.emit(
           ONLINE_SOCKET_EVENT.MOVE_REJECTED,
           makeMoveRejectedPayload({
@@ -1082,7 +1120,11 @@ export function createRealtimeServer(options = {}) {
       setTimeout(() => {
         const latest = roomManager.ensureRoom(roomId);
         const player = latest.players[userId];
-        if (player && player.disconnectedAt && Date.now() - player.disconnectedAt >= gracePeriodMs) {
+        if (
+          player &&
+          player.disconnectedAt &&
+          Date.now() - player.disconnectedAt >= gracePeriodMs
+        ) {
           void finalizeDisconnectForfeit({ roomId, userId, endedBy: "DISCONNECT" });
         }
       }, gracePeriodMs + 100);

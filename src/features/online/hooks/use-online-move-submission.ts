@@ -3,10 +3,20 @@
 import { useCallback, useRef, useState } from "react";
 import type { RefObject } from "react";
 import type { Socket } from "socket.io-client";
-import { applyMove, getAvailableColumns, getGameStatus, scoreBoard } from "@/features/game/core/rules";
+import {
+  applyMove,
+  getAvailableColumns,
+  getGameStatus,
+  scoreBoard,
+} from "@/features/game/core/rules";
 import { GAME_RESULT, GAME_STATUS } from "@/features/game/core/types";
 import type { GameStoreActions } from "@/features/game/store/types/game-store";
-import { ONLINE_SOCKET_EVENT, type MoveAppliedEvent, type MoveRejectedEvent, type MoveSubmitEvent } from "@/features/online/socket-events";
+import {
+  ONLINE_SOCKET_EVENT,
+  type MoveAppliedEvent,
+  type MoveRejectedEvent,
+  type MoveSubmitEvent,
+} from "@/features/online/socket-events";
 import { applySnapshotToGameStore } from "@/features/online/store-sync";
 import { describeMoveRejectionReason, type OnlineSnapshot } from "@/features/online/types";
 
@@ -85,7 +95,8 @@ export function useOnlineMoveSubmission(params: {
   applyOnlineServerState: GameStoreActions["applyOnlineServerState"];
   setError: (value: string | null) => void;
 }) {
-  const { roomId, matchId, userId, socketRef, snapshotRef, applyOnlineServerState, setError } = params;
+  const { roomId, matchId, userId, socketRef, snapshotRef, applyOnlineServerState, setError } =
+    params;
   const movePendingRef = useRef(false);
   const pendingMoveRef = useRef<{
     clientMoveId: string;
@@ -93,13 +104,16 @@ export function useOnlineMoveSubmission(params: {
   } | null>(null);
   const [movePending, setMovePending] = useState(false);
 
-  const commitSnapshot = useCallback((snapshot: OnlineSnapshot) => {
-    snapshotRef.current = snapshot;
-    applySnapshotToGameStore({
-      snapshot,
-      applyOnlineServerState,
-    });
-  }, [applyOnlineServerState, snapshotRef]);
+  const commitSnapshot = useCallback(
+    (snapshot: OnlineSnapshot) => {
+      snapshotRef.current = snapshot;
+      applySnapshotToGameStore({
+        snapshot,
+        applyOnlineServerState,
+      });
+    },
+    [applyOnlineServerState, snapshotRef],
+  );
 
   const handleMoveApplied = useCallback(
     (payload: MoveAppliedEvent) => {

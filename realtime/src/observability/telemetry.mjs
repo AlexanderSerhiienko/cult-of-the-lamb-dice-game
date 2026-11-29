@@ -1,1 +1,4 @@
-export { createConsoleTelemetrySink, createNoopTelemetrySink } from "../../../src/shared/observability/telemetry.js";
+export {
+  createConsoleTelemetrySink,
+  createNoopTelemetrySink,
+} from "../../../src/shared/observability/telemetry.js";

@@ -11,7 +11,12 @@ describe("OnlineGameContent", () => {
   it("blocks board interaction when interaction is externally blocked", async () => {
     const onSelectColumn = vi.fn();
     const { user } = renderWithProviders(
-      <OnlineGameContent mySeat={1} userId="u1" onSelectColumn={onSelectColumn} interactionBlocked />,
+      <OnlineGameContent
+        mySeat={1}
+        userId="u1"
+        onSelectColumn={onSelectColumn}
+        interactionBlocked
+      />,
       {
         storeOptions: {
           deps: {

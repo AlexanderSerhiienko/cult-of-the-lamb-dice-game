@@ -26,7 +26,9 @@ export default function Home() {
       </MenuActionButton>
       <MenuActionButton href="/settings">Settings</MenuActionButton>
       <section className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 text-left">
-        <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">How to play</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">
+          How to play
+        </h2>
         <ol className="mt-3 space-y-2 text-sm text-slate-300">
           <li>1. A die rolls automatically at the start of your turn.</li>
           <li>2. Place it into any open column on your board.</li>

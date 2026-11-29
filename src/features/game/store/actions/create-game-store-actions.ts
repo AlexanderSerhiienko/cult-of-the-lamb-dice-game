@@ -8,14 +8,24 @@ import {
   getGameStatus,
   scoreBoard,
 } from "@/features/game/core/rules";
-import { GAME_MODE, GAME_PHASE, GAME_RESULT, GAME_STATUS, PLAYER } from "@/features/game/core/types";
+import {
+  GAME_MODE,
+  GAME_PHASE,
+  GAME_RESULT,
+  GAME_STATUS,
+  PLAYER,
+} from "@/features/game/core/types";
 import type { ColumnIndex, DieValue, GameWinner } from "@/features/game/core/types";
 import { GAME_SFX_EVENT, playGameSfx } from "@/features/game/sound/game-sfx";
 import type { GameStoreDependencies } from "@/features/game/store/game-store-deps";
 import { createInitialGameStoreState } from "@/features/game/store/state/create-initial-game-store-state";
 import { writeBotDifficulty } from "@/features/game/store/storage/bot-difficulty-storage";
 import { writeSoundEnabled } from "@/features/game/store/storage/sound-storage";
-import { MATCH_REPORT_STATUS, type GameStore, type GameStoreActions } from "@/features/game/store/types/game-store";
+import {
+  MATCH_REPORT_STATUS,
+  type GameStore,
+  type GameStoreActions,
+} from "@/features/game/store/types/game-store";
 
 type SetState = StoreApi<GameStore>["setState"];
 type GetState = StoreApi<GameStore>["getState"];
@@ -106,7 +116,9 @@ function getRemovedDiceCount(params: {
   const { isSeat1Turn, previousBoards, nextBoards, columnIndex } = params;
 
   if (isSeat1Turn) {
-    return previousBoards.seat2Board[columnIndex].length - nextBoards.seat2Board[columnIndex].length;
+    return (
+      previousBoards.seat2Board[columnIndex].length - nextBoards.seat2Board[columnIndex].length
+    );
   }
 
   return previousBoards.seat1Board[columnIndex].length - nextBoards.seat1Board[columnIndex].length;
@@ -307,7 +319,8 @@ export function createGameStoreActions(params: {
         seat2Board: nextCurrentBoard,
       };
       const seatScores = buildSeatScoresFromBoards(nextBoards);
-      const removedDiceCount = state.seat1Board[botColumn].length - nextOpponentBoard[botColumn].length;
+      const removedDiceCount =
+        state.seat1Board[botColumn].length - nextOpponentBoard[botColumn].length;
 
       playGameSfx(GAME_SFX_EVENT.PLACE, state.soundEnabled);
       if (removedDiceCount > 0) {
@@ -364,7 +377,8 @@ export function createGameStoreActions(params: {
         winner,
         currentRoll: null,
         interactionLocked: true,
-        reportStatus: state.gameMode === GAME_MODE.PVB ? MATCH_REPORT_STATUS.PENDING : MATCH_REPORT_STATUS.IDLE,
+        reportStatus:
+          state.gameMode === GAME_MODE.PVB ? MATCH_REPORT_STATUS.PENDING : MATCH_REPORT_STATUS.IDLE,
         reportedAt: null,
         reportError: null,
       });
@@ -416,7 +430,8 @@ export function createGameStoreActions(params: {
           seat2: params.seatScores.seat2,
         }),
         winner: params.winner,
-        status: params.phase === GAME_PHASE.FINISHED ? GAME_STATUS.FINISHED : GAME_STATUS.IN_PROGRESS,
+        status:
+          params.phase === GAME_PHASE.FINISHED ? GAME_STATUS.FINISHED : GAME_STATUS.IN_PROGRESS,
         interactionLocked: params.phase === GAME_PHASE.FINISHED,
         onlineRevision: params.revision,
         onlineTurnUserId: params.turnUserId,

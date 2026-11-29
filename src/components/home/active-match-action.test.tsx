@@ -39,7 +39,9 @@ describe("ActiveMatchAction", () => {
       },
     });
 
-    expect(await screen.findByRole("link", { name: /Reconnect to active match/ })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("link", { name: /Reconnect to active match/ }),
+    ).toBeInTheDocument();
   });
 
   it("preserves last known match on transient fetch failure", async () => {
@@ -120,7 +122,9 @@ describe("ActiveMatchAction", () => {
     });
 
     await waitFor(() => {
-      expect(screen.queryByRole("link", { name: "Return to active match" })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: "Return to active match" }),
+      ).not.toBeInTheDocument();
     });
   });
 
@@ -167,7 +171,9 @@ describe("ActiveMatchAction", () => {
 
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenCalledTimes(2);
-      expect(screen.queryByRole("link", { name: "Return to active match" })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: "Return to active match" }),
+      ).not.toBeInTheDocument();
     });
   });
 });

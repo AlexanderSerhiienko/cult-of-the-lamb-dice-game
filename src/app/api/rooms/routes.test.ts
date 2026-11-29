@@ -9,7 +9,8 @@ vi.mock("@/server/security/rate-limit", () => ({
 }));
 
 vi.mock("@/server/rooms/service", async () => {
-  const actual = await vi.importActual<typeof import("@/server/rooms/service")>("@/server/rooms/service");
+  const actual =
+    await vi.importActual<typeof import("@/server/rooms/service")>("@/server/rooms/service");
 
   return {
     ...actual,
