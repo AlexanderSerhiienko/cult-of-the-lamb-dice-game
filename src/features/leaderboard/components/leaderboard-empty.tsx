@@ -13,7 +13,7 @@ export function LeaderboardEmpty({ message, action }: LeaderboardEmptyProps) {
     <div className="flex flex-col items-center gap-4 py-12 text-center md:py-14">
       <DieInSun value={null} />
       <h2 className="font-disp text-[32px] leading-none md:text-[40px]">No games yet</h2>
-      <p className="text-[17px] text-bone-2 italic md:text-[19px]">{message}</p>
+      <p className="text-[17px] text-bone-2 md:text-[19px]">{message}</p>
       <Button variant="primary" href={action.href}>
         {action.label}
       </Button>

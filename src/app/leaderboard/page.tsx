@@ -50,7 +50,7 @@ export default function LeaderboardPage() {
 
   let content;
   if (loading) {
-    content = <p className="py-12 text-center text-[17px] text-bone-2 italic">Loading...</p>;
+    content = <p className="py-12 text-center text-[17px] text-bone-2">Loading...</p>;
   } else if (error) {
     content = (
       <div className="py-6 md:p-6">

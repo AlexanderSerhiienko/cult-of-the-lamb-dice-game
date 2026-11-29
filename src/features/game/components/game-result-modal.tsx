@@ -48,7 +48,7 @@ function ActionButton({ action, primary }: { action: ResultAction; primary: bool
 function ScoreSide({ side, lost }: { side: ResultSide; lost: boolean }) {
   return (
     <div aria-hidden className="flex min-w-24 flex-col items-center gap-1.5 md:min-w-[120px]">
-      <span className="max-w-32 truncate text-[17px] text-bone-2 italic">{side.name}</span>
+      <span className="max-w-32 truncate text-[17px] text-bone-2">{side.name}</span>
       <b
         className={cx(
           "font-disp text-[64px] leading-[0.9] font-normal md:text-[84px]",
@@ -78,21 +78,21 @@ export function GameResultModal({
 
   return (
     <Modal isOpen onClose={onClose} labelledBy={titleId}>
-      <p className="text-[17px] text-bone-2 italic">{eyebrow}</p>
+      <p className="text-[17px] text-bone-2">{eyebrow}</p>
       <ResultArt outcome={outcome} />
       <h2 id={titleId} className="font-disp text-[46px] leading-none font-normal md:text-[64px]">
         {title}
       </h2>
-      <p className="text-[17px] leading-snug text-bone-2 italic md:text-[19px]">{summary}</p>
+      <p className="text-[17px] leading-snug text-bone-2 md:text-[19px]">{summary}</p>
 
       <div className="flex items-end gap-[18px] md:gap-[34px]">
         <p className="sr-only">
           Final score: {left.score} - {right.score}
         </p>
         <ScoreSide side={left} lost={loserSide === 0} />
-        <i aria-hidden className="pb-[18px] text-3xl text-ash not-italic">
+        <span aria-hidden className="pb-[18px] text-3xl text-ash">
           &ndash;
-        </i>
+        </span>
         <ScoreSide side={right} lost={loserSide === 1} />
       </div>
 

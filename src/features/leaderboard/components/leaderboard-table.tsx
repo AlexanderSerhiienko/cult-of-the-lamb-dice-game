@@ -6,7 +6,7 @@ const numberFormat = new Intl.NumberFormat("en-US");
 
 /* Columns that only fit on desktop; the phone shows them as one line under the name. */
 const WIDE_CELL = "hidden md:table-cell";
-const HEAD_CELL = "h-10 px-4 text-[15px] font-normal whitespace-nowrap text-bone-2 italic";
+const HEAD_CELL = "h-10 px-4 text-[15px] font-normal whitespace-nowrap text-bone-2";
 const NUMBER_HEAD = cx(HEAD_CELL, "text-right");
 const NUMBER_CELL = "px-4 text-right whitespace-nowrap tabular-nums";
 /* Win rate stays on the phone, where it is the row's big number. */

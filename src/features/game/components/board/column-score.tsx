@@ -29,11 +29,11 @@ export function ColumnScore({ score, tone, gain, loss }: ColumnScoreProps) {
       <b key={score} className="animate-score-pop font-normal">
         {score}
       </b>
-      {gain ? <em className="font-body text-[17px] not-italic text-red-text">+{gain}</em> : null}
+      {gain ? <span className="font-body text-[17px] text-red-text">+{gain}</span> : null}
       {loss ? (
-        <em className="font-body text-[17px] text-red-text md:absolute md:top-1/2 md:left-full md:ml-[7px] md:-translate-y-1/2 md:text-[19px]">
+        <span className="font-body text-[17px] text-red-text md:absolute md:top-1/2 md:left-full md:ml-[7px] md:-translate-y-1/2 md:text-[19px]">
           &minus;{loss}
-        </em>
+        </span>
       ) : null}
     </span>
   );

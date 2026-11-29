@@ -39,9 +39,7 @@ export function DifficultyOption({
       </span>
       <span className="flex min-w-0 flex-col gap-0.5 md:items-center md:gap-2.5">
         <span className="font-disp text-[23px] leading-none md:text-[40px]">{label}</span>
-        <span className="text-[14.5px] leading-tight text-bone-2 italic md:text-base">
-          {description}
-        </span>
+        <span className="text-[14.5px] leading-tight text-bone-2 md:text-base">{description}</span>
       </span>
     </label>
   );

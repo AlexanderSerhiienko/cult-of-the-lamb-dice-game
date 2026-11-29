@@ -67,7 +67,7 @@ export function ScreenLayout({
       </h1>
 
       {lead ? (
-        <p className="pt-2.5 text-[17px] leading-snug text-bone-2 italic [grid-area:lead] md:pt-2.5 md:text-center md:text-[19px]">
+        <p className="pt-2.5 text-[17px] leading-snug text-bone-2 [grid-area:lead] md:pt-2.5 md:text-center md:text-[19px]">
           {lead}
         </p>
       ) : null}

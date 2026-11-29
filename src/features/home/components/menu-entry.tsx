@@ -27,13 +27,13 @@ export function MenuEntry({ title, description, href, needsSignIn = false }: Men
       </span>
       <span
         id={descriptionId}
-        className="truncate text-[14.5px] leading-tight text-bone-2 italic [grid-area:desc] md:text-base md:whitespace-normal"
+        className="truncate text-[14.5px] leading-tight text-bone-2 [grid-area:desc] md:text-base md:whitespace-normal"
       >
         {description}
       </span>
       {needsSignIn ? (
         <span className="[grid-area:hint]">
-          <span className="text-[15px] text-bone-2 italic md:hidden">Sign in</span>
+          <span className="text-[15px] text-bone-2 md:hidden">Sign in</span>
           <span className="hidden md:inline-flex">
             <Chip variant="outline">Sign in required</Chip>
           </span>

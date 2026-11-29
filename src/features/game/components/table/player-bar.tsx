@@ -55,7 +55,7 @@ export function PlayerBar({
           ) : null}
         </span>
         {detail ? (
-          <span className="flex items-center gap-2 truncate text-[15px] leading-[1.05] text-bone-2 italic lg:gap-2.5 lg:text-[17px] lg:leading-tight">
+          <span className="flex items-center gap-2 truncate text-[15px] leading-[1.05] text-bone-2 lg:gap-2.5 lg:text-[17px] lg:leading-tight">
             {detail}
           </span>
         ) : null}
@@ -72,7 +72,7 @@ export function PlayerBar({
           rolledDie && "lg:ml-auto",
         )}
       >
-        <span className="text-[13px] italic lg:text-[15px]">Total</span>
+        <span className="text-[13px] lg:text-[15px]">Total</span>
         <b key={total} className="animate-score-pop font-disp text-[38px] font-normal lg:text-6xl">
           {total}
         </b>

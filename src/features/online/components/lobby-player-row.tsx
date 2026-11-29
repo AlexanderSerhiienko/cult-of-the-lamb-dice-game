@@ -15,7 +15,7 @@ export function LobbyPlayerRow(props: LobbyPlayerRowProps) {
             aria-hidden
             className="size-[34px] shrink-0 border-[1.5px] border-dashed border-line md:size-10"
           />
-          <span className="text-[19px] text-bone-2 italic">Waiting for a player...</span>
+          <span className="text-[19px] text-bone-2">Waiting for a player...</span>
         </>
       ) : (
         <>

@@ -35,6 +35,9 @@ screenshots, `theme.css`, and a README with the rules). Build from it; do not in
   two boards fit side by side with the die tray between them (`.game-table` in `globals.css`).
 - **Fonts.** Pirata One for big names and numbers (screen titles, player names, totals, scores, rank names);
   IM Fell English for everything else, including buttons on the phone.
+  **No italic anywhere.** The mockups set hints and descriptions in IM Fell italic, but it is hard to read on
+  screen, so all text stays upright; quiet text is told apart by colour (`text-bone-2`) and size only.
+  Do not use `<i>` or `<em>` for text (browsers slant them); use `<span>`.
 - **Red is the only colour** and always means "act here / this is happening": primary button, drop target,
   turn line, timer, selected card, your leaderboard row.
 - **State cues are the same on both sizes.** Target = red outline + ghost die + `+N`. Full or disabled =

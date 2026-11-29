@@ -21,7 +21,7 @@ export function DieTray({ die, rolledByOpponent, caption, hint, timer }: TrayVie
 
   return (
     <div className="flex flex-col items-center gap-1">
-      <span className="hidden text-xl italic lg:block">{caption}</span>
+      <span className="hidden text-xl lg:block">{caption}</span>
       <div className="relative grid size-[110px] place-items-center lg:size-[260px]">
         <Sunburst faded={die === null} />
         {timer ? <TurnTimerRing {...timer} /> : null}
@@ -46,7 +46,7 @@ export function DieTray({ die, rolledByOpponent, caption, hint, timer }: TrayVie
           </span>
         ) : null}
       </div>
-      <span className="mt-5 hidden text-[19px] italic lg:block">{hint}</span>
+      <span className="mt-5 hidden text-[19px] lg:block">{hint}</span>
     </div>
   );
 }

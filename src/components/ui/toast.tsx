@@ -40,7 +40,7 @@ export function Toast({ eventKey, message, durationMs = 1400, className }: Toast
     <div
       role="status"
       className={cx(
-        "fixed top-[max(16px,env(safe-area-inset-top))] left-1/2 z-50 -translate-x-1/2 border-[1.5px] border-l-[6px] border-bone border-l-red bg-plate px-4 py-2 text-[15px] whitespace-nowrap italic md:top-8",
+        "fixed top-[max(16px,env(safe-area-inset-top))] left-1/2 z-50 -translate-x-1/2 border-[1.5px] border-l-[6px] border-bone border-l-red bg-plate px-4 py-2 text-[15px] whitespace-nowrap md:top-8",
         className,
       )}
     >

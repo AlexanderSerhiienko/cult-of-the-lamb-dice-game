@@ -134,7 +134,7 @@ export function GameTable({
 
       <p
         className={cx(
-          "flex h-[22px] items-center justify-center text-lg italic [grid-area:turn] lg:hidden",
+          "flex h-[22px] items-center justify-center text-lg [grid-area:turn] lg:hidden",
           turnLine?.isMine && "text-red-text",
         )}
       >
@@ -166,7 +166,7 @@ export function GameTable({
         <DieTray {...tray} />
         <div className="hidden min-h-0 w-full flex-1 flex-col items-center justify-end gap-3 pb-1 lg:flex">
           <BareTree className="min-h-0 w-[260px] max-w-full flex-1" />
-          <p className="text-[15px] leading-none italic">What is cast cannot be uncast.</p>
+          <p className="text-[15px] leading-none">What is cast cannot be uncast.</p>
         </div>
       </div>
 

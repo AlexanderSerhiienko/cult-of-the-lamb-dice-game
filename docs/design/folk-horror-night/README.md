@@ -65,12 +65,12 @@ multi-state screens (Playwright, device scale factor 1, animations frozen; store
 | `--red-deep` | `#b3161b` | red on bone (matched pips) |
 | `--lite` | `#fff6e2` | text on red |
 | `--disp` | Pirata One | display |
-| `--body` | IM Fell English (regular + italic) | everything else |
+| `--body` | IM Fell English (regular only) | everything else |
 | `--hatch` | −45° bone lines, 8 px step | disabled cue |
 | `--hatch-shadow` / `--hatch-red` | 45° lines, 5 px step | desktop-only offset shadow (normal / selected) |
 | `--grain` | inline SVG `feTurbulence` | paper grain on the ground |
 
-Type scale: `.h1` 64 / 46 px (desktop / phone), `.h2` 40 / 32, `.h3` 30 / 24, body 17, `.lead` 19 / 17 italic,
+Type scale: `.h1` 64 / 46 px (desktop / phone), `.h2` 40 / 32, `.h3` 30 / 24, body 17, `.lead` 19 / 17,
 `.small` 15. Game: player name 34 / 22, total 60 / 38, column score 24 / 25.
 Sizes: desktop slot 118 px, phone slot 60 px (die ≈ 53 px); buttons 52 / 50 px high; icon buttons 44 px.
 
@@ -96,7 +96,7 @@ Sizes: desktop slot 118 px, phone slot 60 px (die ≈ 53 px); buttons 52 / 50 px
 
 1. **Tokens.** Copy the `:root` variables into `globals.css` and expose them in the Tailwind theme
    (`colors.soot`, `colors.bone`, `colors.red.DEFAULT` …; `fontFamily.disp`, `fontFamily.body`). Load the two
-   fonts with `next/font/google` (Pirata One 400; IM Fell English 400 + italic) instead of the `<link>`.
+   fonts with `next/font/google` (Pirata One 400; IM Fell English 400) instead of the `<link>`.
 2. **Desktop vs phone is not just scaling.** The split is "decorated" vs "calm". Use one breakpoint
    (the mockups assume phone < 600 px) and a small set of utilities for the decorated layer
    (frame, hatched shadow, dashed slots, offset button shadows), e.g. `md:` variants or a `data-deco` attribute.
@@ -136,3 +136,9 @@ Sizes: desktop slot 118 px, phone slot 60 px (die ≈ 53 px); buttons 52 / 50 px
   drawn as their own state; they should use the same `.banner` as the connection messages in screen 12.
 - **Master state correction:** in the approved mockup your left column held three dice (so it was actually full).
   Here it holds two 4s (score 16, total 45) so that only the right column is full. The ranked timer shows 0:11.
+
+## Change after launch: no italic
+
+The mockups use IM Fell English italic for leads, hints and descriptions. On screen it proved hard to read,
+so the app sets all text upright and separates quiet text by colour and size. The mockup files keep the
+italic as drawn; the app is the reference for this rule.

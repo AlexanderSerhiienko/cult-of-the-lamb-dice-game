@@ -15,7 +15,7 @@ const displayFont = Pirata_One({
 const bodyFont = IM_Fell_English({
   variable: "--font-im-fell",
   weight: "400",
-  style: ["normal", "italic"],
+  style: "normal",
   subsets: ["latin"],
 });
 

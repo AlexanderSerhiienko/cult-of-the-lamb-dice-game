@@ -20,7 +20,7 @@ export function Banner({ children, emphasis, action, fullWidth = false }: Banner
     <div
       role="status"
       className={cx(
-        "flex min-h-10 w-full items-center gap-2.5 border-[1.5px] border-l-[6px] border-bone border-l-red bg-plate px-2.5 py-1.5 text-[15px] italic md:min-h-12 md:gap-3.5 md:border-l-8 md:px-4 md:text-[17px]",
+        "flex min-h-10 w-full items-center gap-2.5 border-[1.5px] border-l-[6px] border-bone border-l-red bg-plate px-2.5 py-1.5 text-[15px] md:min-h-12 md:gap-3.5 md:border-l-8 md:px-4 md:text-[17px]",
         fullWidth ? "md:w-full" : "md:w-auto",
       )}
     >
@@ -28,7 +28,7 @@ export function Banner({ children, emphasis, action, fullWidth = false }: Banner
       {emphasis !== undefined ? (
         <b
           aria-hidden
-          className="font-disp text-[19px] leading-none font-normal text-red-text not-italic md:text-[22px]"
+          className="font-disp text-[19px] leading-none font-normal text-red-text md:text-[22px]"
         >
           {emphasis}
         </b>

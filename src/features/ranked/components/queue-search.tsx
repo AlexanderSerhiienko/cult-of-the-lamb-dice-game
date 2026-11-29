@@ -6,7 +6,7 @@ export function QueueSearch({ elapsedSeconds }: { elapsedSeconds: number }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3.5 text-center">
       <DieInSun value={5} spinning size="lg" />
-      <p role="status" className="text-[17px] text-bone-2 italic md:text-[19px]">
+      <p role="status" className="text-[17px] text-bone-2 md:text-[19px]">
         Searching for a nearby opponent...
       </p>
       {/* Visual only: a clock read out every second would drown the status line. */}

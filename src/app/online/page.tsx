@@ -43,7 +43,7 @@ export default function OnlineEntryPage() {
         <Panel disabled={!signedIn} className={PANEL_CLASS}>
           <div className="flex flex-col gap-1.5 md:gap-3">
             <SectionTitle>Create room</SectionTitle>
-            <p className="text-[15px] leading-snug text-bone-2 italic md:text-[17px]">
+            <p className="text-[15px] leading-snug text-bone-2 md:text-[17px]">
               Get a 6-character code and invite a friend.
             </p>
           </div>

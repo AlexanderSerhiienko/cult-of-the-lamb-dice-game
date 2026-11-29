@@ -34,7 +34,7 @@ export function InviteStatus({ art, title, message, action }: InviteStatusProps)
           )}
         </div>
         <h2 className="font-disp text-[32px] leading-none md:text-[40px]">{title}</h2>
-        <p className="text-[17px] leading-snug text-bone-2 italic md:text-[19px]">{message}</p>
+        <p className="text-[17px] leading-snug text-bone-2 md:text-[19px]">{message}</p>
       </div>
       {action ? (
         <div className="flex w-full flex-col pt-4 md:mt-5 md:w-auto md:pt-0">{action}</div>

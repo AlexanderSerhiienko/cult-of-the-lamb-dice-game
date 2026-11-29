@@ -32,7 +32,7 @@ export function RankLadder({ currentRank }: { currentRank: string }) {
           );
         })}
       </ol>
-      <p className="text-[15px] leading-snug text-bone-2 italic">
+      <p className="text-[15px] leading-snug text-bone-2">
         {RANKED_TURN_SECONDS} seconds per turn. After a timeout the move is auto-placed;{" "}
         {RANKED_TIMEOUT_STRIKE_LIMIT} timeouts lose the match.
       </p>
