@@ -93,7 +93,9 @@ export function useGamePageViewModel() {
 
   const turnLine = isBotThinking
     ? { text: "Bot is thinking...", isMine: false }
-    : { text: isLocal ? `${activeName}'s turn` : "Your turn", isMine: true };
+    : isSeat1Turn || isSeat2Turn
+      ? { text: isLocal ? `${activeName}'s turn` : "Your turn", isMine: true }
+      : null;
 
   const placingSeat = isSeat1Turn ? "me" : isSeat2Turn && isLocal ? "opponent" : null;
   const placement: TablePlacement | null =

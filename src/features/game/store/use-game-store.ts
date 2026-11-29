@@ -8,7 +8,7 @@ import {
 import { createInitialGameStoreState } from "@/features/game/store/state/create-initial-game-store-state";
 import type { GameStore } from "@/features/game/store/types/game-store";
 
-const defaultGameStore = createGameStore();
+const defaultGameStore = createGameStore({ readStoredPreferences: false });
 const GameStoreContext = createContext<typeof defaultGameStore | null>(null);
 
 type UseGameStore = {

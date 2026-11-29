@@ -120,7 +120,7 @@ export function ActiveMatchBanner() {
           Return to match
         </Button>
       }
-      className="md:w-full"
+      fullWidth
     >
       Your match is still in progress.
     </Banner>

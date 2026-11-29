@@ -89,7 +89,8 @@ describe("OnlinePlayPage", () => {
       },
     });
 
-    expect(screen.getByText(/Waiting for reconnect: 5s/)).toBeInTheDocument();
+    expect(screen.getByText(/Waiting for reconnect/)).toBeInTheDocument();
+    expect(screen.getByText("5s")).toBeInTheDocument();
   });
 
   it("renders service unavailable state from socket errors", () => {

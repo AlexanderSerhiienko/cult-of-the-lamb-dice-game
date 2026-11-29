@@ -2,6 +2,8 @@
 
 import { useParams } from "next/navigation";
 import { OnlineGameContent } from "@/features/online/components/online-game-content";
+import { SignInNotice } from "@/components/auth/sign-in-notice";
+import { ScreenLayout } from "@/components/layout/screen-layout";
 import { Banner } from "@/components/ui/banner";
 import {
   getOnlineStatusMessage,
@@ -12,6 +14,9 @@ import { RankedResultSummary } from "@/features/ranked/components/ranked-result-
 import { RANKED_TURN_SECONDS } from "@/features/ranked/constants";
 import { useRankedProfile } from "@/features/ranked/hooks/use-ranked-profile";
 import { useRankedMatchPage } from "@/features/ranked/hooks/use-ranked-match-page";
+import { getTimeoutMessage } from "@/features/ranked/timeout-message";
+
+const TITLE = "Ranked match";
 
 export default function RankedMatchPage() {
   const params = useParams<{ matchId: string }>();
@@ -29,13 +34,7 @@ export default function RankedMatchPage() {
   } = useRankedMatchPage(params.matchId);
   const startingProfile = useRankedProfile(status === "authenticated");
 
-  const timeoutMessage = socket.timeoutNotice
-    ? `${
-        socket.timeoutNotice.userId === userId
-          ? "Move auto-placed after timeout"
-          : "Opponent timed out. Auto-move applied"
-      } · ${socket.timeoutNotice.strikeCount}/${socket.timeoutNotice.strikeLimit} strikes`
-    : null;
+  const timeoutMessage = getTimeoutMessage(socket.timeoutNotice, userId ?? null);
   const statusParams = {
     status: socket.status,
     opponentDisconnectSecondsLeft: reconnectSecondsLeft,
@@ -57,32 +56,31 @@ export default function RankedMatchPage() {
       />
     ) : null;
 
-  if (status !== "authenticated") {
+  if (status === "unauthenticated") {
     return (
-      <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
-        <p className="text-sm text-slate-300">Sign in first to access ranked matches.</p>
-      </section>
+      <ScreenLayout title={TITLE} showAccount={false}>
+        <SignInNotice message="Sign in first to access ranked matches." />
+      </ScreenLayout>
     );
   }
 
-  if (!canRun) {
+  if (!canRun || !mySeat) {
+    const statusMessage = canRun ? getOnlineStatusMessage(statusParams) : null;
     return (
-      <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
-        <p className="text-sm text-slate-300">Loading ranked match...</p>
-        {error ? <p className="mt-3 text-sm text-rose-300">{error}</p> : null}
-      </section>
-    );
-  }
-
-  if (!mySeat) {
-    return (
-      <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
-        <OnlineStatusBanner
-          status={socket.status}
-          opponentDisconnectSecondsLeft={reconnectSecondsLeft}
-          error={socket.error}
-        />
-      </section>
+      <ScreenLayout
+        title={TITLE}
+        lead={
+          statusMessage
+            ? undefined
+            : canRun
+              ? "Connecting to the match..."
+              : "Loading ranked match..."
+        }
+        accountShowsRank={false}
+      >
+        {statusMessage ? <OnlineStatusBanner {...statusParams} /> : null}
+        {error ? <Banner>{error}</Banner> : null}
+      </ScreenLayout>
     );
   }
 

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { SignInButton } from "@/components/auth/sign-in-button";
 import { ScreenLayout } from "@/components/layout/screen-layout";
 import { Button } from "@/components/ui/button";
+import { Panel } from "@/components/ui/panel";
 import { Switch } from "@/components/ui/switch";
 import { Toast } from "@/components/ui/toast";
 import { useGameStore } from "@/features/game/store/use-game-store";
@@ -34,7 +35,7 @@ export default function SettingsContent() {
       showAccount={Boolean(user)}
       contentClassName="md:w-full md:max-w-[680px]"
     >
-      <ul className="w-full md:border-2 md:border-bone md:bg-plate md:px-8 md:py-1 md:hatch-shadow">
+      <Panel as="ul" framedOnPhone={false} padded={false} className="w-full md:px-8 md:py-1">
         <SettingRow
           title="Sound effects"
           description="Dice, placement and destruction sounds."
@@ -73,7 +74,7 @@ export default function SettingsContent() {
             control={<SignInButton size="sm" />}
           />
         )}
-      </ul>
+      </Panel>
       <Toast eventKey={savedCount} message="Saved" />
     </ScreenLayout>
   );

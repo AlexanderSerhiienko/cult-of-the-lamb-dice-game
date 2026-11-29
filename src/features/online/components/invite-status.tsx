@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Panel } from "@/components/ui/panel";
 import { Die } from "@/features/game/components/die";
 import { DieInSun } from "@/features/game/components/die-in-sun";
 
@@ -16,7 +17,11 @@ type InviteStatusProps = {
  */
 export function InviteStatus({ art, title, message, action }: InviteStatusProps) {
   return (
-    <div className="flex flex-1 flex-col items-center text-center md:w-[620px] md:flex-none md:border-2 md:border-bone md:bg-plate md:px-12 md:pt-[46px] md:pb-12 md:hatch-shadow">
+    <Panel
+      framedOnPhone={false}
+      padded={false}
+      className="flex flex-1 flex-col items-center text-center md:w-[620px] md:flex-none md:px-12 md:pt-[46px] md:pb-12"
+    >
       <div
         aria-live="polite"
         className="flex flex-1 flex-col items-center justify-center gap-4 md:gap-5"
@@ -34,6 +39,6 @@ export function InviteStatus({ art, title, message, action }: InviteStatusProps)
       {action ? (
         <div className="flex w-full flex-col pt-4 md:mt-5 md:w-auto md:pt-0">{action}</div>
       ) : null}
-    </div>
+    </Panel>
   );
 }

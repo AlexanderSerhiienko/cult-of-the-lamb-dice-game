@@ -13,7 +13,10 @@ export type SeatView = {
   detail?: ReactNode;
   /** Filled avatar: you, or the player to move in a local game. */
   highlighted: boolean;
-  /** Desktop-only status chip next to the name: "Your turn", "Thinking", "Offline". */
+  /**
+   * Status chip next to the name: "Your turn", "Thinking", "Offline". Wide desktop only (xl): below that
+   * the board column is too narrow for name and chip, and the filled avatar already marks the turn.
+   */
   chip?: string;
   total: number;
 };
@@ -46,7 +49,7 @@ export function PlayerBar({
         <span className="flex items-center gap-2 font-disp text-[22px] leading-[1.1] lg:gap-2.5 lg:text-[34px]">
           <span className="truncate">{name}</span>
           {chip ? (
-            <span className="hidden lg:inline-flex">
+            <span className="hidden xl:inline-flex">
               <Chip>{chip}</Chip>
             </span>
           ) : null}

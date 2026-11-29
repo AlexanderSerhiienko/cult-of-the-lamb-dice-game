@@ -13,12 +13,14 @@ type DisplaySettings = {
   scorePreview: boolean;
   setReduceMotion: (value: boolean) => void;
   setScorePreview: (value: boolean) => void;
+  /** Applies the values saved on this device; called after mount so the server render matches. */
+  loadStored: () => void;
 };
 
 /** Display preferences saved on this device. Sound lives in the game store, which plays it. */
 export const useDisplaySettings = create<DisplaySettings>((set) => ({
-  reduceMotion: readStoredBoolean(REDUCE_MOTION_KEY, false),
-  scorePreview: readStoredBoolean(SCORE_PREVIEW_KEY, true),
+  reduceMotion: false,
+  scorePreview: true,
   setReduceMotion: (value) => {
     writeStoredBoolean(REDUCE_MOTION_KEY, value);
     set({ reduceMotion: value });
@@ -26,5 +28,11 @@ export const useDisplaySettings = create<DisplaySettings>((set) => ({
   setScorePreview: (value) => {
     writeStoredBoolean(SCORE_PREVIEW_KEY, value);
     set({ scorePreview: value });
+  },
+  loadStored: () => {
+    set({
+      reduceMotion: readStoredBoolean(REDUCE_MOTION_KEY, false),
+      scorePreview: readStoredBoolean(SCORE_PREVIEW_KEY, true),
+    });
   },
 }));

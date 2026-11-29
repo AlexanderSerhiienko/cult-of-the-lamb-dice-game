@@ -103,3 +103,25 @@ export function Die({
     </span>
   );
 }
+
+/* Same footprint as the die of that size. */
+const EMPTY_SIZE_CLASS = {
+  tray: "size-[46px] rounded-lg md:size-24 md:rounded-[10px]",
+  choice: "size-[50px] rounded-lg md:size-[58px]",
+} as const;
+
+/** A dashed outline where a die will be: nothing rolled, or nothing played yet. */
+export function EmptyDie({
+  size,
+  className,
+}: {
+  size: keyof typeof EMPTY_SIZE_CLASS;
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden
+      className={cx("border-2 border-dashed border-line", EMPTY_SIZE_CLASS[size], className)}
+    />
+  );
+}

@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useGameStore } from "@/features/game/store/use-game-store";
-import { useReduceMotionAttribute } from "@/features/settings/hooks/use-reduce-motion-attribute";
+import { useStoredPreferences } from "@/features/settings/hooks/use-stored-preferences";
 import { useRouteLeave } from "@/hooks/use-route-leave";
 
 type AppShellProps = {
@@ -18,7 +18,7 @@ export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
   const resetGame = useGameStore((state) => state.resetGame);
 
-  useReduceMotionAttribute();
+  useStoredPreferences();
   useRouteLeave({
     pathname,
     isInScope: (path) => path === "/game" || path.startsWith("/game/"),

@@ -9,7 +9,10 @@ const CELL_INDEXES = Array.from({ length: ROOM_CODE_LENGTH }, (_, index) => inde
 /* Cells share the row and stop growing at 46px (phone) / 54px (desktop). */
 const ROW_CLASS = "flex w-full max-w-[306px] gap-1.5 md:max-w-[364px] md:gap-2";
 const CELL_CLASS =
-  "grid h-14 min-w-0 flex-1 place-items-center border-[1.5px] border-bone bg-soot font-disp text-[34px] leading-none md:h-[66px] md:border-2 md:text-[40px]";
+  "grid h-14 min-w-0 flex-1 place-items-center bg-soot font-disp text-[34px] leading-none md:h-[66px] md:text-[40px]";
+const IDLE_CELL_CLASS = "border-[1.5px] border-bone md:border-2";
+/* The next cell to fill, or the last one once the code is complete: where typing goes. */
+const CURSOR_CELL_CLASS = "border-2 border-red md:border-[3px]";
 
 function CodeCells({ value, cursorIndex }: { value: string; cursorIndex: number | null }) {
   return (
@@ -17,7 +20,7 @@ function CodeCells({ value, cursorIndex }: { value: string; cursorIndex: number 
       {CELL_INDEXES.map((index) => (
         <span
           key={index}
-          className={cx(CELL_CLASS, cursorIndex === index && "border-2 border-red md:border-[3px]")}
+          className={cx(CELL_CLASS, cursorIndex === index ? CURSOR_CELL_CLASS : IDLE_CELL_CLASS)}
         >
           {value.charAt(index)}
         </span>
@@ -49,7 +52,7 @@ type RoomCodeInputProps = {
 /** Six boxes over a real text input: the next box to fill is outlined in red while focused. */
 export function RoomCodeInput({ value, onChange, disabled = false, onSubmit }: RoomCodeInputProps) {
   const [focused, setFocused] = useState(false);
-  const cursorIndex = focused && value.length < ROOM_CODE_LENGTH ? value.length : null;
+  const cursorIndex = focused ? Math.min(value.length, ROOM_CODE_LENGTH - 1) : null;
 
   return (
     <label className={cx("relative flex w-full", disabled ? "cursor-not-allowed" : "cursor-text")}>

@@ -59,8 +59,8 @@ export function LeaderboardTable({ entries, currentUserId }: LeaderboardTablePro
               key={entry.userId}
               aria-current={isYou ? "true" : undefined}
               className={cx(
-                "h-[62px] border-b md:h-[43px]",
-                isYou ? "outline-2 -outline-offset-2 outline-red" : "border-line",
+                "h-[62px] md:h-[43px]",
+                isYou ? "outline-2 -outline-offset-2 outline-red" : "border-b border-line",
               )}
             >
               <td className="w-10 pl-3 font-disp text-2xl leading-none md:w-14 md:pl-5">

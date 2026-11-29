@@ -47,7 +47,7 @@ export function MenuEntry({ title, description, href, needsSignIn = false }: Men
     return (
       <button
         type="button"
-        aria-label={title}
+        aria-label={`${title} (sign in required)`}
         aria-describedby={descriptionId}
         onClick={() => signIn("google", { callbackUrl: href })}
         className={ENTRY_CLASS}

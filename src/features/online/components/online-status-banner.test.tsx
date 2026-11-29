@@ -42,7 +42,8 @@ describe("OnlineStatusBanner", () => {
       />,
     );
 
-    expect(screen.getByText(/Waiting for reconnect: 19s/)).toBeInTheDocument();
+    expect(screen.getByText(/Waiting for reconnect/)).toBeInTheDocument();
+    expect(screen.getByText("19s")).toBeInTheDocument();
   });
 
   it("does not render a banner for move pending", () => {

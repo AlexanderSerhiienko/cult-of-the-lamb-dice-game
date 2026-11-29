@@ -1,5 +1,5 @@
 import { Sunburst } from "@/components/art/sunburst";
-import { Die } from "@/features/game/components/die";
+import { Die, EmptyDie } from "@/features/game/components/die";
 import type { DieValue } from "@/features/game/core/types";
 import { cx } from "@/lib/cx";
 
@@ -23,7 +23,7 @@ export function DieInSun({ value, spinning = false, size = "md" }: DieInSunProps
     >
       <Sunburst spinning={spinning} />
       {value === null ? (
-        <span className="relative size-[50px] rounded-lg border-2 border-dashed border-line md:size-[58px]" />
+        <EmptyDie size="choice" className="relative" />
       ) : (
         <span className="relative">
           <Die value={value} size="choice" />

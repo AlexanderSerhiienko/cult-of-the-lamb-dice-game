@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import type { ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { GAME_PHASE } from "@/features/game/core/types";
 import { getAvailableColumns } from "@/features/game/core/rules";
@@ -10,7 +9,8 @@ import type { MatchOutcome } from "@/features/game/components/result-art";
 import { getResultCopy } from "@/features/game/result-copy";
 import { GameTable } from "@/features/game/components/table/game-table";
 import type { ModeView } from "@/features/game/components/table/mode-label";
-import { leaveRoom } from "@/features/online/api";
+import { Banner } from "@/components/ui/banner";
+import { useLeaveMatch } from "@/features/online/hooks/use-leave-match";
 import { useGameStore } from "@/features/game/store/use-game-store";
 
 type OnlineGameContentProps = {
@@ -26,15 +26,17 @@ type OnlineGameContentProps = {
   /** Ranked turn clock. */
   turnTimer?: { secondsLeft: number; totalSeconds: number } | null;
   opponentOffline?: boolean;
-  /**
-   * private: leaving forfeits the room, the result offers the main menu.
-   * ranked: leaving keeps the match (it can be resumed), the result offers the next match.
-   */
-  kind: "private" | "ranked";
   /** The opponent left: the result explains the forfeit. */
   opponentLeft?: boolean;
   resultDetails?: ReactNode;
-};
+} & (
+  | /** Leaving forfeits the room; the result offers the main menu. */
+  {
+      kind: "private";
+      roomId: string;
+    } /** Leaving keeps the match (it can be resumed); the result offers the next match. */
+  | { kind: "ranked"; roomId?: never }
+);
 
 function getSeatPerspective(params: {
   mySeat: 1 | 2;
@@ -103,10 +105,10 @@ export function OnlineGameContent({
   turnTimer = null,
   opponentOffline = false,
   kind,
+  roomId,
   opponentLeft = false,
   resultDetails,
 }: OnlineGameContentProps) {
-  const router = useRouter();
   const { data: session } = useSession();
   const phase = useGameStore((state) => state.phase);
   const seatScores = useGameStore((state) => state.seatScores);
@@ -116,8 +118,7 @@ export function OnlineGameContent({
   const winner = useGameStore((state) => state.winner);
   const interactionLocked = useGameStore((state) => state.interactionLocked);
   const turnUserId = useGameStore((state) => state.onlineTurnUserId);
-  const onlineRoomId = useGameStore((state) => state.onlineRoomId);
-  const [isLeaving, setIsLeaving] = useState(false);
+  const leaveMatch = useLeaveMatch(roomId ?? null);
 
   const isMyTurn = turnUserId === userId && phase === GAME_PHASE.PLAYER_TURN;
   const isOpponentTurn = !isMyTurn && phase === GAME_PHASE.PLAYER_TURN;
@@ -145,18 +146,13 @@ export function OnlineGameContent({
     opponentName,
   });
 
-  async function handleBack() {
-    setIsLeaving(true);
-    if (kind === "private" && onlineRoomId) {
-      await leaveRoom(onlineRoomId).catch(() => undefined);
-    }
-    router.push("/");
-  }
+  const backLabel =
+    kind === "private" ? (leaveMatch.isLeaving ? "Leaving..." : "Leave match") : "Menu";
 
   return (
     <GameTable
       mode={mode}
-      banner={banner}
+      banner={leaveMatch.error ? <Banner>{leaveMatch.error}</Banner> : banner}
       opponent={{
         name: opponentName,
         detail: opponentOffline ? "Disconnected" : undefined,
@@ -183,7 +179,11 @@ export function OnlineGameContent({
         timer: turnTimer,
       }}
       turnLine={
-        isMyTurn ? { text: "Your turn", isMine: true } : { text: "Opponent's turn", isMine: false }
+        isMyTurn
+          ? { text: "Your turn", isMine: true }
+          : isOpponentTurn
+            ? { text: "Opponent's turn", isMine: false }
+            : null
       }
       placement={
         isMyTurn && currentRoll !== null && availableColumns.length > 0
@@ -196,9 +196,9 @@ export function OnlineGameContent({
           : null
       }
       back={{
-        label: kind === "private" ? "Leave match" : "Menu",
-        onClick: handleBack,
-        disabled: isLeaving,
+        label: backLabel,
+        onClick: leaveMatch.leave,
+        disabled: leaveMatch.isLeaving,
       }}
     >
       {outcome ? (
@@ -215,7 +215,7 @@ export function OnlineGameContent({
           primaryAction={
             kind === "ranked"
               ? { label: "Find match", href: "/ranked" }
-              : { label: "Main menu", onClick: handleBack }
+              : { label: "Main menu", onClick: leaveMatch.leave }
           }
           secondaryAction={kind === "ranked" ? { label: "Main menu", href: "/" } : undefined}
           details={resultDetails}

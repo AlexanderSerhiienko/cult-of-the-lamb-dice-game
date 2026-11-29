@@ -54,6 +54,8 @@ export type GameStoreActions = {
   setGameMode: (mode: GameMode) => void;
   setBotDifficulty: (difficulty: BotDifficulty) => void;
   setSoundEnabled: (enabled: boolean) => void;
+  /** Applies the difficulty and sound saved on this device (after hydration, so server and client match). */
+  loadStoredPreferences: () => void;
   placePlayerDie: (columnIndex: ColumnIndex) => void;
   botMove: () => void;
   recalculateScores: () => void;

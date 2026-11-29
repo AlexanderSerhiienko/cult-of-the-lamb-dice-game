@@ -20,9 +20,11 @@ export type TableSeat = SeatView & {
   boardTitle: string;
 };
 
+export type TableSeatId = "me" | "opponent";
+
 export type TablePlacement = {
   /** Which board takes the rolled die. */
-  seat: "me" | "opponent";
+  seat: TableSeatId;
   die: DieValue;
   columns: ColumnIndex[];
   onSelect: (columnIndex: ColumnIndex) => void;
@@ -38,7 +40,8 @@ type GameTableProps = {
   me: TableSeat;
   tray: TrayView;
   /** Phone line between the boards: "Your turn", "Bot is thinking...". */
-  turnLine: { text: string; isMine: boolean };
+  /** Phone line between the boards; null outside a turn (before the first roll, after the match). */
+  turnLine: { text: string; isMine: boolean } | null;
   /** Set while the person at this device may place the rolled die. */
   placement: TablePlacement | null;
   back: { label: string; href?: string; onClick?: () => void; disabled?: boolean };
@@ -58,11 +61,12 @@ export function GameTable({
   back,
   children,
 }: GameTableProps) {
-  const [previewColumn, setPreviewColumn] = useState<ColumnIndex | null>(null);
+  /* The hovered column belongs to one board: when the turn passes it no longer applies. */
+  const [hovered, setHovered] = useState<{ seat: TableSeatId; column: ColumnIndex } | null>(null);
   const showScorePreview = useDisplaySettings((state) => state.scorePreview);
   const activeColumn =
-    placement && previewColumn !== null && placement.columns.includes(previewColumn)
-      ? previewColumn
+    placement && hovered?.seat === placement.seat && placement.columns.includes(hovered.column)
+      ? hovered.column
       : null;
 
   const placingSeat = placement?.seat ?? null;
@@ -73,7 +77,7 @@ export function GameTable({
       ? previewPlacement(placingBoard[activeColumn], otherBoard[activeColumn], placement.die)
       : null;
 
-  function boardPlacementFor(seat: "me" | "opponent"): BoardPlacement | null {
+  function boardPlacementFor(seat: TableSeatId): BoardPlacement | null {
     if (!placement || placement.seat !== seat) {
       return null;
     }
@@ -86,11 +90,11 @@ export function GameTable({
           ? { column: activeColumn, gain: showScorePreview ? preview.gain : null }
           : null,
       onSelect: placement.onSelect,
-      onPreview: setPreviewColumn,
+      onPreview: (column) => setHovered(column === null ? null : { seat, column }),
     };
   }
 
-  function doomFor(seat: "me" | "opponent") {
+  function doomFor(seat: TableSeatId) {
     if (
       !showScorePreview ||
       !placement ||
@@ -131,10 +135,10 @@ export function GameTable({
       <p
         className={cx(
           "flex h-[22px] items-center justify-center text-lg italic [grid-area:turn] lg:hidden",
-          turnLine.isMine && "text-red-text",
+          turnLine?.isMine && "text-red-text",
         )}
       >
-        {turnLine.text}
+        {turnLine?.text}
       </p>
 
       <GameBoard

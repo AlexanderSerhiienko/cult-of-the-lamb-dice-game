@@ -1,17 +1,24 @@
 "use client";
 
 import { useParams, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
+import { SignInNotice } from "@/components/auth/sign-in-notice";
+import { ScreenLayout } from "@/components/layout/screen-layout";
+import { Banner } from "@/components/ui/banner";
+import { Button } from "@/components/ui/button";
+import { useGameStore } from "@/features/game/store/use-game-store";
 import { OnlineGameContent } from "@/features/online/components/online-game-content";
 import {
   getOnlineStatusMessage,
   OnlineStatusBanner,
 } from "@/features/online/components/online-status-banner";
+import { useLeaveMatch } from "@/features/online/hooks/use-leave-match";
 import { useOnlineRoomSocket } from "@/features/online/hooks/use-online-room-socket";
 import { useRoomSnapshot } from "@/features/online/hooks/use-room-snapshot";
 import { isOnlineInteractionBlocked, ONLINE_UI_STATUS } from "@/features/online/types";
-import { useGameStore } from "@/features/game/store/use-game-store";
+import { useSecondsUntil } from "@/hooks/use-seconds-until";
+
+const TITLE = "Online match";
 
 export default function OnlinePlayPage() {
   const { data: session, status } = useSession();
@@ -20,9 +27,9 @@ export default function OnlinePlayPage() {
   const matchId = searchParams.get("matchId");
   const mySeat = useGameStore((state) => state.onlineMySeat);
 
-  const roomId = params.roomId;
+  const roomId = typeof params.roomId === "string" ? params.roomId : null;
   const userId = session?.user?.id;
-  const canRun = status === "authenticated" && typeof roomId === "string" && !!matchId && !!userId;
+  const canRun = status === "authenticated" && roomId !== null && !!matchId && !!userId;
 
   const socket = useOnlineRoomSocket({
     roomId: canRun ? roomId : "",
@@ -31,45 +38,31 @@ export default function OnlinePlayPage() {
     enabled: canRun,
   });
   const room = useRoomSnapshot(canRun ? roomId : null);
-  const opponent = room?.members.find((member) => member.userId !== userId);
-  const [nowMs, setNowMs] = useState(() => Date.now());
+  const opponent = room?.members.find(
+    (member) => member.userId !== userId && member.leftAt === null,
+  );
+  const reconnectSecondsLeft = useSecondsUntil(socket.opponentDisconnectDeadlineMs);
+  const leaveMatch = useLeaveMatch(roomId);
 
-  useEffect(() => {
-    if (!socket.opponentDisconnectDeadlineMs) {
-      return;
-    }
-
-    const intervalId = window.setInterval(() => {
-      setNowMs(Date.now());
-    }, 1000);
-
-    return () => {
-      window.clearInterval(intervalId);
-    };
-  }, [socket.opponentDisconnectDeadlineMs]);
-
-  const reconnectSecondsLeft =
-    socket.opponentDisconnectDeadlineMs === null
-      ? null
-      : Math.max(0, Math.ceil((socket.opponentDisconnectDeadlineMs - nowMs) / 1000));
-
-  if (!canRun) {
+  if (status === "unauthenticated") {
     return (
-      <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
-        <p className="text-sm text-slate-300">Loading online match...</p>
-      </section>
+      <ScreenLayout title={TITLE} showAccount={false}>
+        <SignInNotice message="Sign in to rejoin this match." />
+      </ScreenLayout>
     );
   }
 
-  if (!mySeat) {
+  if (!roomId || !matchId) {
     return (
-      <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
-        <OnlineStatusBanner
-          status={socket.status}
-          opponentDisconnectSecondsLeft={reconnectSecondsLeft}
-          error={socket.error}
-        />
-      </section>
+      <ScreenLayout
+        title={TITLE}
+        lead="This match link is incomplete."
+        actions={
+          <Button variant="primary" href="/online">
+            Create or join another room
+          </Button>
+        }
+      />
     );
   }
 
@@ -79,6 +72,30 @@ export default function OnlinePlayPage() {
     error: socket.error,
   };
 
+  if (!canRun || !mySeat || !userId) {
+    const statusMessage = canRun ? getOnlineStatusMessage(statusParams) : null;
+    return (
+      <ScreenLayout
+        title={TITLE}
+        lead={
+          canRun
+            ? statusMessage
+              ? undefined
+              : "Connecting to the match..."
+            : "Loading online match..."
+        }
+        actions={
+          <Button onClick={leaveMatch.leave} disabled={leaveMatch.isLeaving}>
+            {leaveMatch.isLeaving ? "Leaving..." : "Leave match"}
+          </Button>
+        }
+      >
+        {statusMessage ? <OnlineStatusBanner {...statusParams} /> : null}
+        {leaveMatch.error ? <Banner>{leaveMatch.error}</Banner> : null}
+      </ScreenLayout>
+    );
+  }
+
   return (
     <OnlineGameContent
       mySeat={mySeat}
@@ -87,6 +104,7 @@ export default function OnlinePlayPage() {
       mode={{ title: "Private room", detail: room?.room.code }}
       opponentName={opponent?.name ?? undefined}
       kind="private"
+      roomId={roomId}
       opponentLeft={socket.status === ONLINE_UI_STATUS.OPPONENT_LEFT}
       interactionBlocked={isOnlineInteractionBlocked(socket.status)}
       opponentOffline={socket.status === ONLINE_UI_STATUS.OPPONENT_DISCONNECTED}

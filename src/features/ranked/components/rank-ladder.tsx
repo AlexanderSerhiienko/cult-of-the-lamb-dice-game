@@ -19,8 +19,8 @@ export function RankLadder({ currentRank }: { currentRank: string }) {
               key={tier.rank}
               aria-current={isCurrent ? "true" : undefined}
               className={cx(
-                "flex h-9 items-center gap-3 border-b px-3 md:h-10",
-                isCurrent ? "border-2 border-red" : "border-line",
+                "flex h-9 items-center gap-3 px-3 md:h-10",
+                isCurrent ? "border-2 border-red" : "border-b border-line",
               )}
             >
               <span className="font-disp text-xl leading-none md:text-[22px]">{tier.rank}</span>

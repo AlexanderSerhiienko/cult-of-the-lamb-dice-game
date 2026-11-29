@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Board, DieValue } from "@/features/game/core/types";
+import { useDisplaySettings } from "@/features/settings/store/use-display-settings";
 
 type SlotMap = Record<string, true>;
 type SlotValueMap = Record<string, DieValue>;
@@ -8,6 +9,7 @@ export type SlotAnimations = ReturnType<typeof useBoardSlotAnimations>;
 
 export function useBoardSlotAnimations(board: Board) {
   const previousBoardRef = useRef<Board | null>(null);
+  const reduceMotion = useDisplaySettings((state) => state.reduceMotion);
   const [impactSlots, setImpactSlots] = useState<SlotMap>({});
   const [removedSlots, setRemovedSlots] = useState<SlotMap>({});
   const [removedValues, setRemovedValues] = useState<SlotValueMap>({});
@@ -20,7 +22,8 @@ export function useBoardSlotAnimations(board: Board) {
       return;
     }
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // Without animations `animationend` never fires to clear the slots, so record nothing.
+    if (reduceMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
 
@@ -64,7 +67,7 @@ export function useBoardSlotAnimations(board: Board) {
     return () => {
       rafIds.forEach((id) => window.cancelAnimationFrame(id));
     };
-  }, [board]);
+  }, [board, reduceMotion]);
 
   const clearImpactSlot = (slotKey: string) => {
     setImpactSlots((prev) => {

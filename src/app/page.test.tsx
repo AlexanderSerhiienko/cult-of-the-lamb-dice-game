@@ -15,10 +15,10 @@ describe("Home page", () => {
     expect(screen.getByRole("heading", { name: "Knucklebones" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Play vs Bot" })).toHaveAttribute("href", "/bot");
     expect(screen.getByRole("link", { name: "Local PvP" })).toHaveAttribute("href", "/game/local");
-    expect(screen.getByRole("button", { name: "Private PvP" })).toHaveAccessibleDescription(
-      "Invite a friend to an online room.",
-    );
-    expect(screen.getByRole("button", { name: "Ranked 1v1" })).toBeEnabled();
+    expect(
+      screen.getByRole("button", { name: "Private PvP (sign in required)" }),
+    ).toHaveAccessibleDescription("Invite a friend to an online room.");
+    expect(screen.getByRole("button", { name: "Ranked 1v1 (sign in required)" })).toBeEnabled();
     expect(screen.getAllByText("Sign in required")).toHaveLength(2);
     expect(screen.getByRole("link", { name: "Leaderboard" })).toHaveAttribute(
       "href",

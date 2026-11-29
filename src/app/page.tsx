@@ -64,7 +64,9 @@ export default function Home() {
               title={entry.title}
               description={entry.description}
               href={entry.href}
-              needsSignIn={"needsSignIn" in entry && entry.needsSignIn && !isSignedIn}
+              needsSignIn={
+                "needsSignIn" in entry && entry.needsSignIn && status === "unauthenticated"
+              }
             />
           ))}
         </nav>

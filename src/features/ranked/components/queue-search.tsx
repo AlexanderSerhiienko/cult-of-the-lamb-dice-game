@@ -9,10 +9,8 @@ export function QueueSearch({ elapsedSeconds }: { elapsedSeconds: number }) {
       <p role="status" className="text-[17px] text-bone-2 italic md:text-[19px]">
         Searching for a nearby opponent...
       </p>
-      <b
-        aria-label={`Searching for ${elapsedSeconds} seconds`}
-        className="font-disp text-5xl leading-none font-normal tabular-nums"
-      >
+      {/* Visual only: a clock read out every second would drown the status line. */}
+      <b aria-hidden className="font-disp text-5xl leading-none font-normal tabular-nums">
         {formatClock(elapsedSeconds)}
       </b>
     </div>

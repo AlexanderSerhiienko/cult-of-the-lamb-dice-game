@@ -1,8 +1,8 @@
 import { Sunburst } from "@/components/art/sunburst";
 import type { DieValue } from "@/features/game/core/types";
-import { Die } from "@/features/game/components/die";
+import { Die, EmptyDie } from "@/features/game/components/die";
 import { TurnTimerRing } from "@/features/game/components/table/turn-timer-ring";
-import { cx } from "@/lib/cx";
+import { formatClock } from "@/hooks/use-elapsed-seconds";
 
 export type TrayView = {
   /** Die shown in the tray; on phones only your own die is shown here. */
@@ -15,10 +15,6 @@ export type TrayView = {
   hint: string;
   timer?: { secondsLeft: number; totalSeconds: number } | null;
 };
-
-function formatClock(seconds: number) {
-  return `0:${String(Math.max(0, seconds)).padStart(2, "0")}`;
-}
 
 export function DieTray({ die, rolledByOpponent, caption, hint, timer }: TrayView) {
   const showDieOnPhone = die !== null && !rolledByOpponent;
@@ -35,12 +31,9 @@ export function DieTray({ die, rolledByOpponent, caption, hint, timer }: TrayVie
               <Die key={die} value={die} size="tray" className="animate-roll-reveal" />
             </span>
           ) : null}
-          <span
-            aria-hidden
-            className={cx(
-              "size-[46px] rounded-lg border-2 border-dashed border-line lg:size-24 lg:rounded-[10px]",
-              die === null ? "block" : showDieOnPhone ? "hidden" : "block lg:hidden",
-            )}
+          <EmptyDie
+            size="tray"
+            className={die === null ? "block" : showDieOnPhone ? "hidden" : "block lg:hidden"}
           />
         </span>
         {timer ? (

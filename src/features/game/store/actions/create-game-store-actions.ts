@@ -19,8 +19,11 @@ import type { ColumnIndex, DieValue, GameWinner } from "@/features/game/core/typ
 import { GAME_SFX_EVENT, playGameSfx } from "@/features/game/sound/game-sfx";
 import type { GameStoreDependencies } from "@/features/game/store/game-store-deps";
 import { createInitialGameStoreState } from "@/features/game/store/state/create-initial-game-store-state";
-import { writeBotDifficulty } from "@/features/game/store/storage/bot-difficulty-storage";
-import { writeSoundEnabled } from "@/features/game/store/storage/sound-storage";
+import {
+  readBotDifficulty,
+  writeBotDifficulty,
+} from "@/features/game/store/storage/bot-difficulty-storage";
+import { readSoundEnabled, writeSoundEnabled } from "@/features/game/store/storage/sound-storage";
 import {
   MATCH_REPORT_STATUS,
   type GameStore,
@@ -214,6 +217,9 @@ export function createGameStoreActions(params: {
     setSoundEnabled: (enabled) => {
       writeSoundEnabled(enabled);
       set({ soundEnabled: enabled });
+    },
+    loadStoredPreferences: () => {
+      set({ botDifficulty: readBotDifficulty(), soundEnabled: readSoundEnabled() });
     },
     placePlayerDie: (columnIndex) => {
       const state = get();

@@ -1,6 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { Banner } from "@/components/ui/banner";
 import { ONLINE_UI_STATUS, type OnlineUiStatus } from "@/features/online/types";
 
@@ -11,8 +10,8 @@ type OnlineStatusBannerProps = {
 };
 
 /** The connection message for a status, or null when everything is fine. */
-export function getOnlineStatusMessage(params: OnlineStatusBannerProps): ReactNode | null {
-  const { status, error, opponentDisconnectSecondsLeft } = params;
+export function getOnlineStatusMessage(params: OnlineStatusBannerProps): string | null {
+  const { status, error } = params;
 
   switch (status) {
     case ONLINE_UI_STATUS.OPPONENT_LEFT:
@@ -22,12 +21,7 @@ export function getOnlineStatusMessage(params: OnlineStatusBannerProps): ReactNo
     case ONLINE_UI_STATUS.SERVICE_UNAVAILABLE:
       return error ?? "Realtime service is unavailable. Reconnecting...";
     case ONLINE_UI_STATUS.OPPONENT_DISCONNECTED:
-      return (
-        <>
-          Opponent disconnected. Waiting for reconnect: {opponentDisconnectSecondsLeft ?? 0}s. After
-          timeout, win is granted automatically.
-        </>
-      );
+      return "Opponent disconnected. Waiting for reconnect. After timeout, win is granted automatically.";
     case ONLINE_UI_STATUS.LOADING:
     case ONLINE_UI_STATUS.CONNECTING:
       return "Connecting to realtime service...";
@@ -48,5 +42,10 @@ export function OnlineStatusBanner({
     return null;
   }
 
-  return <Banner>{message}</Banner>;
+  const countdown =
+    status === ONLINE_UI_STATUS.OPPONENT_DISCONNECTED
+      ? `${opponentDisconnectSecondsLeft ?? 0}s`
+      : undefined;
+
+  return <Banner emphasis={countdown}>{message}</Banner>;
 }

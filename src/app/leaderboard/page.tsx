@@ -4,7 +4,8 @@ import { useSession } from "next-auth/react";
 import { useId, useState } from "react";
 import { ScreenLayout } from "@/components/layout/screen-layout";
 import { Banner } from "@/components/ui/banner";
-import { Tabs } from "@/components/ui/tabs";
+import { Panel } from "@/components/ui/panel";
+import { getTabId, Tabs } from "@/components/ui/tabs";
 import { LeaderboardEmpty } from "@/features/leaderboard/components/leaderboard-empty";
 import { LeaderboardTable } from "@/features/leaderboard/components/leaderboard-table";
 import { useLeaderboard, type LeaderboardMode } from "@/features/leaderboard/hooks/use-leaderboard";
@@ -69,12 +70,12 @@ export default function LeaderboardPage() {
       contentClassName="md:w-full md:max-w-[1000px]"
     >
       {/* Desktop: one framed block with the tabs in its header. Phone: tabs over a plain list. */}
-      <section className="w-full md:border-2 md:border-bone md:bg-plate md:hatch-shadow">
+      <Panel as="section" framedOnPhone={false} padded={false} className="w-full">
         <Tabs label="Game mode" tabs={MODES} value={mode} onChange={setMode} panelId={panelId} />
-        <div id={panelId} role="tabpanel">
+        <div id={panelId} role="tabpanel" aria-labelledby={getTabId(panelId, mode)}>
           {content}
         </div>
-      </section>
+      </Panel>
     </ScreenLayout>
   );
 }
