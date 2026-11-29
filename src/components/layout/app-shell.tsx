@@ -21,8 +21,13 @@ function getShellRouteContext(pathname: string) {
   const isRankedMatchRoute = /^\/ranked\/match\/[^/]+$/.test(pathname);
 
   return {
-    /* Game screens draw their own top row (back, mode, controls). */
-    isTableRoute: isGameRoute || isOnlinePlayRoute || isRankedMatchRoute,
+    /* Screens that draw their own top row: game tables, the main menu and the redesigned pages. */
+    ownsTopBar:
+      isGameRoute ||
+      isOnlinePlayRoute ||
+      isRankedMatchRoute ||
+      pathname === "/" ||
+      pathname === "/bot",
     showRankedSegment: !isRankedRoute && !isRankedMatchRoute && !isOnlinePlayRoute,
     contextLabel: isOnlineLobbyRoute
       ? "Online room"
@@ -48,7 +53,7 @@ export function AppShell({ children }: AppShellProps) {
 
   return (
     <div className="flex h-dvh min-h-0 flex-col px-4 pt-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))] md:page-frame md:px-11 md:pt-3.5 md:pb-11">
-      {routeContext.isTableRoute ? null : (
+      {routeContext.ownsTopBar ? null : (
         <TopBar
           left={
             <>

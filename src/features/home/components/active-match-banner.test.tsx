@@ -3,12 +3,12 @@
 import { act, screen, waitFor } from "@testing-library/react";
 import { vi } from "vitest";
 import { describe, expect, it } from "vitest";
-import { ActiveMatchAction } from "@/components/home/active-match-action";
+import { ActiveMatchBanner } from "@/features/home/components/active-match-banner";
 import { renderWithProviders } from "@/test/render";
 
-describe("ActiveMatchAction", () => {
+describe("ActiveMatchBanner", () => {
   it("stays hidden for unauthenticated users", () => {
-    renderWithProviders(<ActiveMatchAction />, {
+    renderWithProviders(<ActiveMatchBanner />, {
       session: { status: "unauthenticated", data: null },
     });
 
@@ -29,7 +29,7 @@ describe("ActiveMatchAction", () => {
       ),
     );
 
-    renderWithProviders(<ActiveMatchAction />, {
+    renderWithProviders(<ActiveMatchBanner />, {
       session: {
         status: "authenticated",
         data: {
@@ -39,9 +39,9 @@ describe("ActiveMatchAction", () => {
       },
     });
 
-    expect(
-      await screen.findByRole("link", { name: /Reconnect to active match/ }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Return to match" })).toBeInTheDocument();
+    // The reconnect countdown is shown next to the message.
+    expect(screen.getByText(/^\d+s$/)).toBeInTheDocument();
   });
 
   it("preserves last known match on transient fetch failure", async () => {
@@ -59,7 +59,7 @@ describe("ActiveMatchAction", () => {
       )
       .mockRejectedValueOnce(new Error("network"));
 
-    renderWithProviders(<ActiveMatchAction />, {
+    renderWithProviders(<ActiveMatchBanner />, {
       session: {
         status: "authenticated",
         data: {
@@ -69,14 +69,14 @@ describe("ActiveMatchAction", () => {
       },
     });
 
-    expect(await screen.findByRole("link", { name: "Return to active match" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Return to match" })).toBeInTheDocument();
 
     await act(async () => {
       window.dispatchEvent(new Event("focus"));
     });
 
     await waitFor(() => {
-      expect(screen.getByRole("link", { name: "Return to active match" })).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Return to match" })).toBeInTheDocument();
     });
   });
 
@@ -100,7 +100,7 @@ describe("ActiveMatchAction", () => {
       value: "hidden",
     });
 
-    renderWithProviders(<ActiveMatchAction />, {
+    renderWithProviders(<ActiveMatchBanner />, {
       session: {
         status: "authenticated",
         data: {
@@ -110,7 +110,7 @@ describe("ActiveMatchAction", () => {
       },
     });
 
-    expect(await screen.findByRole("link", { name: "Return to active match" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Return to match" })).toBeInTheDocument();
 
     Object.defineProperty(document, "visibilityState", {
       configurable: true,
@@ -122,9 +122,7 @@ describe("ActiveMatchAction", () => {
     });
 
     await waitFor(() => {
-      expect(
-        screen.queryByRole("link", { name: "Return to active match" }),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Return to match" })).not.toBeInTheDocument();
     });
   });
 
@@ -151,7 +149,7 @@ describe("ActiveMatchAction", () => {
       return 1 as unknown as ReturnType<typeof window.setInterval>;
     });
 
-    renderWithProviders(<ActiveMatchAction />, {
+    renderWithProviders(<ActiveMatchBanner />, {
       session: {
         status: "authenticated",
         data: {
@@ -161,7 +159,7 @@ describe("ActiveMatchAction", () => {
       },
     });
 
-    expect(await screen.findByRole("link", { name: "Return to active match" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Return to match" })).toBeInTheDocument();
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(pollingCallback).not.toBeNull();
 
@@ -171,9 +169,7 @@ describe("ActiveMatchAction", () => {
 
     await waitFor(() => {
       expect(fetchSpy).toHaveBeenCalledTimes(2);
-      expect(
-        screen.queryByRole("link", { name: "Return to active match" }),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Return to match" })).not.toBeInTheDocument();
     });
   });
 });

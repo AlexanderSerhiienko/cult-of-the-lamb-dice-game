@@ -43,20 +43,6 @@ export function isOnlineInteractionBlocked(status: OnlineUiStatus): boolean {
   return BLOCKED_STATUSES.has(status);
 }
 
-export function getReconnectCtaLabel(params: {
-  reconnectDeadlineMs: number | null;
-  nowMs: number;
-}): string {
-  const { reconnectDeadlineMs, nowMs } = params;
-
-  if (typeof reconnectDeadlineMs !== "number") {
-    return "Return to active match";
-  }
-
-  const secondsLeft = Math.max(0, Math.ceil((reconnectDeadlineMs - nowMs) / 1000));
-  return secondsLeft > 0 ? `Reconnect to active match (${secondsLeft}s)` : "Return to active match";
-}
-
 export function describeMoveRejectionReason(reason: string): string {
   switch (reason) {
     case "REVISION_MISMATCH":

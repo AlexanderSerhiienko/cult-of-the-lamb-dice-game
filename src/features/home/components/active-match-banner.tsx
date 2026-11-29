@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { MenuActionButton } from "@/components/home/menu-action-button";
-import { getReconnectCtaLabel } from "@/features/online/types";
+import { Banner } from "@/components/ui/banner";
+import { Button } from "@/components/ui/button";
 
 type ActiveMatchPayload = {
   activeMatch: {
@@ -14,7 +14,8 @@ type ActiveMatchPayload = {
   } | null;
 };
 
-export function ActiveMatchAction() {
+/** "Your match is still in progress" with a way back in, shown on the main menu. */
+export function ActiveMatchBanner() {
   const { status } = useSession();
   const pathname = usePathname();
   const [activeMatch, setActiveMatch] = useState<ActiveMatchPayload["activeMatch"]>(null);
@@ -102,14 +103,26 @@ export function ActiveMatchAction() {
     return null;
   }
 
+  const secondsLeft =
+    activeMatch.reconnectDeadlineMs === null
+      ? null
+      : Math.max(0, Math.ceil((activeMatch.reconnectDeadlineMs - nowMs) / 1000));
+
   return (
-    <MenuActionButton
-      href={`/online/room/${activeMatch.roomId}/play?matchId=${activeMatch.matchId}`}
+    <Banner
+      emphasis={secondsLeft ? `${secondsLeft}s` : undefined}
+      action={
+        <Button
+          size="sm"
+          variant="primary"
+          href={`/online/room/${activeMatch.roomId}/play?matchId=${activeMatch.matchId}`}
+        >
+          Return to match
+        </Button>
+      }
+      className="md:w-full"
     >
-      {getReconnectCtaLabel({
-        reconnectDeadlineMs: activeMatch.reconnectDeadlineMs,
-        nowMs,
-      })}
-    </MenuActionButton>
+      Your match is still in progress.
+    </Banner>
   );
 }

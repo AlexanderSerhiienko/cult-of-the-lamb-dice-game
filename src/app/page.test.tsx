@@ -6,26 +6,26 @@ import Home from "@/app/page";
 import { renderWithProviders } from "@/test/render";
 
 describe("Home page", () => {
-  it("renders the main menu actions and how-to-play guidance", () => {
+  it("renders the main menu and asks signed-out players to sign in for online modes", () => {
     renderWithProviders(<Home />, {
       pathname: "/",
       session: { status: "unauthenticated", data: null },
     });
 
-    expect(screen.getByRole("link", { name: "Play vs Bot" })).toHaveAttribute("href", "/game/bot");
+    expect(screen.getByRole("heading", { name: "Knucklebones" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Play vs Bot" })).toHaveAttribute("href", "/bot");
     expect(screen.getByRole("link", { name: "Local PvP" })).toHaveAttribute("href", "/game/local");
-    expect(screen.getByRole("button", { name: "Private PvP (sign in required)" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Ranked (sign in required)" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Private PvP" })).toHaveAccessibleDescription(
+      "Invite a friend to an online room.",
+    );
+    expect(screen.getByRole("button", { name: "Ranked 1v1" })).toBeEnabled();
+    expect(screen.getAllByText("Sign in required")).toHaveLength(2);
     expect(screen.getByRole("link", { name: "Leaderboard" })).toHaveAttribute(
       "href",
       "/leaderboard",
     );
     expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/settings");
-    expect(screen.getByText("How to play")).toBeInTheDocument();
-    expect(
-      screen.getByText(/A die rolls automatically at the start of your turn/),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /active match/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /return to match/i })).not.toBeInTheDocument();
   });
 
   it("surfaces the active match CTA for authenticated users", async () => {
@@ -78,8 +78,8 @@ describe("Home page", () => {
     });
 
     expect(screen.getByRole("link", { name: "Private PvP" })).toHaveAttribute("href", "/online");
-    expect(screen.getByRole("link", { name: "Ranked" })).toHaveAttribute("href", "/ranked");
-    expect(await screen.findByRole("link", { name: "Return to active match" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Ranked 1v1" })).toHaveAttribute("href", "/ranked");
+    expect(await screen.findByRole("link", { name: "Return to match" })).toHaveAttribute(
       "href",
       "/online/room/room-1/play?matchId=match-1",
     );

@@ -103,7 +103,7 @@ describe("AppShell", () => {
         <div>Home content</div>
       </AppShell>,
       {
-        pathname: "/",
+        pathname: "/leaderboard",
         session: {
           status: "authenticated",
           data: {

@@ -157,6 +157,70 @@
 }
 
 /*
+ * Non-game screens (ScreenLayout). Phone: back arrow and title share the header row, actions
+ * sit at the bottom. Desktop: back on the left, account on the right, and the title, lead,
+ * content and actions centred as one group in the remaining height.
+ */
+@layer components {
+  .screen-layout {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 48px auto 1fr auto;
+    grid-template-areas:
+      "back title"
+      "lead lead"
+      "body body"
+      "actions actions";
+    column-gap: 12px;
+  }
+
+  @media (width >= 48rem) {
+    .screen-layout {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      grid-template-rows: 80px 1fr auto auto auto auto 1fr;
+      grid-template-areas:
+        "back . account"
+        ". . ."
+        "title title title"
+        "lead lead lead"
+        "body body body"
+        "actions actions actions"
+        ". . .";
+      column-gap: 0;
+    }
+  }
+}
+
+/* Main menu entry: a row on phones (title + description, hint, chevron), a card on desktop. */
+@layer components {
+  .menu-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "title hint chevron"
+      "desc hint chevron";
+    align-items: center;
+    column-gap: 12px;
+  }
+
+  @media (width >= 48rem) {
+    .menu-entry {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto auto 1fr 24px;
+      grid-template-areas:
+        "title title"
+        "desc desc"
+        ". ."
+        "hint chevron";
+      align-items: start;
+      row-gap: 8px;
+    }
+  }
+}
+
+/*
  * Game screen. One DOM, two arrangements:
  * phones and tablets stack the table (opponent on top, dock at the bottom);
  * from lg the boards sit side by side with the die tray between them.
