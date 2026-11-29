@@ -81,7 +81,6 @@ Browser ──► Next.js app on Vercel ──► Postgres (Prisma)
 | `realtime/src`   | Socket.IO server: rooms, ranked queue, game engine, auth                                                         |
 | `prisma`         | Database schema and migrations                                                                                   |
 | `e2e`            | Playwright tests                                                                                                 |
-| `docs/design`    | Design mockups and rules                                                                                         |
 
 **Stack:** Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Zustand · Prisma 7 · PostgreSQL · NextAuth ·
 Socket.IO · Vitest · Playwright · Vercel · Render
