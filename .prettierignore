@@ -3,3 +3,5 @@ node_modules
 out
 build
 package-lock.json
+# Static design mockups are kept byte-for-byte as approved
+docs/design
