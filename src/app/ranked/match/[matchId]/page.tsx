@@ -2,8 +2,14 @@
 
 import { useParams } from "next/navigation";
 import { OnlineGameContent } from "@/features/online/components/online-game-content";
-import { OnlineStatusBanner } from "@/features/online/components/online-status-banner";
-import { isOnlineInteractionBlocked } from "@/features/online/types";
+import { Banner } from "@/components/ui/banner";
+import {
+  getOnlineStatusMessage,
+  OnlineStatusBanner,
+} from "@/features/online/components/online-status-banner";
+import { isOnlineInteractionBlocked, ONLINE_UI_STATUS } from "@/features/online/types";
+import { RANKED_TURN_SECONDS } from "@/features/ranked/constants";
+import { useRankedProfile } from "@/features/ranked/hooks/use-ranked-profile";
 import { useRankedMatchPage } from "@/features/ranked/hooks/use-ranked-match-page";
 
 function formatMmrDelta(delta: number) {
@@ -23,24 +29,26 @@ export default function RankedMatchPage() {
     canRun,
     reconnectSecondsLeft,
     turnSecondsLeft,
-    isMyTurn,
   } = useRankedMatchPage(params.matchId);
+  const startingProfile = useRankedProfile(status === "authenticated");
 
-  const rankedTimerBadge =
-    turnSecondsLeft === null ? null : (
-      <div className="pointer-events-none rounded-full border border-amber-400/40 bg-slate-950/90 px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-amber-200 shadow-lg backdrop-blur">
-        {isMyTurn ? "Your turn" : "Opponent turn"} · {turnSecondsLeft}s
-      </div>
-    );
-  const timeoutNotice = !socket.timeoutNotice ? null : (
-    <div className="rounded-full border border-rose-400/40 bg-slate-950/90 px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-rose-200 shadow-lg backdrop-blur">
-      {socket.timeoutNotice.userId === userId
-        ? "Move auto-placed after timeout"
-        : "Opponent timed out. Auto-move applied"}
-      {" · "}
-      {socket.timeoutNotice.strikeCount}/{socket.timeoutNotice.strikeLimit} strikes
-    </div>
-  );
+  const timeoutMessage = socket.timeoutNotice
+    ? `${
+        socket.timeoutNotice.userId === userId
+          ? "Move auto-placed after timeout"
+          : "Opponent timed out. Auto-move applied"
+      } · ${socket.timeoutNotice.strikeCount}/${socket.timeoutNotice.strikeLimit} strikes`
+    : null;
+  const statusParams = {
+    status: socket.status,
+    opponentDisconnectSecondsLeft: reconnectSecondsLeft,
+    error: socket.error,
+  };
+  const banner = getOnlineStatusMessage(statusParams) ? (
+    <OnlineStatusBanner {...statusParams} />
+  ) : timeoutMessage ? (
+    <Banner>{timeoutMessage}</Banner>
+  ) : null;
   const resultDetails =
     result && profile ? (
       <div className="space-y-3 text-left">
@@ -99,21 +107,18 @@ export default function RankedMatchPage() {
       mySeat={mySeat}
       userId={userId ?? ""}
       onSelectColumn={socket.sendMove}
+      mode={{ title: "Ranked 1v1", detail: (profile ?? startingProfile)?.rank }}
+      banner={banner}
       interactionBlocked={isOnlineInteractionBlocked(socket.status)}
-      backToHref="/ranked"
+      opponentOffline={socket.status === ONLINE_UI_STATUS.OPPONENT_DISCONNECTED}
+      turnTimer={
+        turnSecondsLeft === null
+          ? null
+          : { secondsLeft: turnSecondsLeft, totalSeconds: RANKED_TURN_SECONDS }
+      }
+      backToHref="/"
       leaveRoomOnExit={false}
       resultDetails={resultDetails}
-      statusBanner={
-        <div className="flex max-w-full flex-col items-center gap-2">
-          {rankedTimerBadge}
-          {timeoutNotice}
-          <OnlineStatusBanner
-            status={socket.status}
-            opponentDisconnectSecondsLeft={reconnectSecondsLeft}
-            error={socket.error}
-          />
-        </div>
-      }
     />
   );
 }

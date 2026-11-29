@@ -4,6 +4,8 @@ import type { Board, DieValue } from "@/features/game/core/types";
 type SlotMap = Record<string, true>;
 type SlotValueMap = Record<string, DieValue>;
 
+export type SlotAnimations = ReturnType<typeof useBoardSlotAnimations>;
+
 export function useBoardSlotAnimations(board: Board) {
   const previousBoardRef = useRef<Board | null>(null);
   const [impactSlots, setImpactSlots] = useState<SlotMap>({});

@@ -4,9 +4,13 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { OnlineGameContent } from "@/features/online/components/online-game-content";
-import { OnlineStatusBanner } from "@/features/online/components/online-status-banner";
+import {
+  getOnlineStatusMessage,
+  OnlineStatusBanner,
+} from "@/features/online/components/online-status-banner";
 import { useOnlineRoomSocket } from "@/features/online/hooks/use-online-room-socket";
-import { isOnlineInteractionBlocked } from "@/features/online/types";
+import { useRoomSnapshot } from "@/features/online/hooks/use-room-snapshot";
+import { isOnlineInteractionBlocked, ONLINE_UI_STATUS } from "@/features/online/types";
 import { useGameStore } from "@/features/game/store/use-game-store";
 
 export default function OnlinePlayPage() {
@@ -26,6 +30,8 @@ export default function OnlinePlayPage() {
     userId: canRun ? userId : "",
     enabled: canRun,
   });
+  const room = useRoomSnapshot(canRun ? roomId : null);
+  const opponent = room?.members.find((member) => member.userId !== userId);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
@@ -67,18 +73,23 @@ export default function OnlinePlayPage() {
     );
   }
 
+  const statusParams = {
+    status: socket.status,
+    opponentDisconnectSecondsLeft: reconnectSecondsLeft,
+    error: socket.error,
+  };
+
   return (
     <OnlineGameContent
       mySeat={mySeat}
       userId={userId}
       onSelectColumn={socket.sendMove}
+      mode={{ title: "Private room", detail: room?.room.code }}
+      opponentName={opponent?.name ?? undefined}
       interactionBlocked={isOnlineInteractionBlocked(socket.status)}
-      statusBanner={
-        <OnlineStatusBanner
-          status={socket.status}
-          opponentDisconnectSecondsLeft={reconnectSecondsLeft}
-          error={socket.error}
-        />
+      opponentOffline={socket.status === ONLINE_UI_STATUS.OPPONENT_DISCONNECTED}
+      banner={
+        getOnlineStatusMessage(statusParams) ? <OnlineStatusBanner {...statusParams} /> : null
       }
     />
   );

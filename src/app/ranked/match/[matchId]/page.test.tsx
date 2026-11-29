@@ -1,7 +1,7 @@
 "use client";
 
 import { screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import RankedMatchPage from "@/app/ranked/match/[matchId]/page";
 import { ONLINE_UI_STATUS } from "@/features/online/types";
 import { renderWithProviders } from "@/test/render";
@@ -22,6 +22,11 @@ vi.mock("@/features/online/hooks/use-online-room-socket", () => ({
 }));
 
 describe("RankedMatchPage", () => {
+  beforeEach(() => {
+    // The page reads the player's profile for the mode label; tests that need it override this.
+    mockFetchRankedProfile.mockReset().mockRejectedValue(new Error("Profile not loaded"));
+  });
+
   it("shows auth gating when the user is not signed in", () => {
     renderWithProviders(<RankedMatchPage />, {
       pathname: "/ranked/match/match-1",

@@ -1,24 +1,16 @@
 import type { DieValue } from "@/features/game/core/types";
-import { DiceFace } from "@/features/game/components/dice-face";
-
-function getSlotClass(isFilled: boolean, isBoosted: boolean) {
-  if (!isFilled) {
-    return "border-dashed border-slate-700/80 bg-slate-900/40";
-  }
-
-  if (isBoosted) {
-    return "border-amber-300/70 bg-amber-300/10 ring-1 ring-amber-300/30";
-  }
-
-  return "border-slate-600 bg-slate-800/90";
-}
+import { Die, type DieTone } from "@/features/game/components/die";
+import { cx } from "@/lib/cx";
 
 type BoardSlotProps = {
   slotKey: string;
   value: DieValue | undefined;
-  isBoosted: boolean;
+  tone: DieTone;
+  dimmed: boolean;
+  /** Preview of the rolled die landing here. */
+  ghostValue: DieValue | null;
   isImpact: boolean;
-  isRemoved: boolean;
+  /** A die that was just destroyed here, shown burning while it fades out. */
   removedValue: DieValue | undefined;
   onImpactEnd: (slotKey: string) => void;
   onRemovedEnd: (slotKey: string) => void;
@@ -27,45 +19,38 @@ type BoardSlotProps = {
 export function BoardSlot({
   slotKey,
   value,
-  isBoosted,
+  tone,
+  dimmed,
+  ghostValue,
   isImpact,
-  isRemoved,
   removedValue,
   onImpactEnd,
   onRemovedEnd,
 }: BoardSlotProps) {
-  const isFilled = typeof value === "number";
-  const slotAnimationClass = isImpact ? "animate-slot-impact" : "";
-
   return (
-    <div
-      className={`aspect-square w-full rounded-lg border ${getSlotClass(
-        isFilled,
-        isBoosted,
-      )} ${slotAnimationClass}`}
+    <span
+      className={cx(
+        "grid size-(--slot) place-items-center md:border-[1.5px] md:border-dashed md:border-line-dim",
+        isImpact && "animate-slot-impact",
+      )}
       onAnimationEnd={(event) => {
-        if (event.target !== event.currentTarget || !isImpact) {
-          return;
+        if (isImpact && event.target === event.currentTarget) {
+          onImpactEnd(slotKey);
         }
-        onImpactEnd(slotKey);
       }}
     >
-      <div className="flex h-full items-center justify-center">
-        {isFilled ? <DiceFace value={value} size="sm" boosted={isBoosted} /> : null}
-        {!isFilled && isRemoved && removedValue ? (
-          <div
-            className="animate-die-remove"
-            onAnimationEnd={(event) => {
-              if (event.target !== event.currentTarget) {
-                return;
-              }
-              onRemovedEnd(slotKey);
-            }}
-          >
-            <DiceFace value={removedValue} size="sm" animate={false} />
-          </div>
-        ) : null}
-      </div>
-    </div>
+      {value !== undefined ? (
+        <Die value={value} tone={tone} dimmed={dimmed} />
+      ) : removedValue !== undefined ? (
+        <Die
+          value={removedValue}
+          tone="burned"
+          className="animate-die-remove"
+          onAnimationEnd={() => onRemovedEnd(slotKey)}
+        />
+      ) : ghostValue !== null ? (
+        <Die value={ghostValue} tone="ghost" />
+      ) : null}
+    </span>
   );
 }

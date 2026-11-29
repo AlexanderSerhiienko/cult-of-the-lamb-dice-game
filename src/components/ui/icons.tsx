@@ -11,8 +11,9 @@ function Icon({ children, ...props }: IconProps & { children: React.ReactNode })
       height={22}
       fill="none"
       stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="square"
+      strokeWidth={1.9}
+      strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden
       focusable="false"
       {...props}
@@ -25,7 +26,7 @@ function Icon({ children, ...props }: IconProps & { children: React.ReactNode })
 export function ChevronLeftIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="M15 5 8 12l7 7" />
+      <path d="M14.5 5l-7 7 7 7" strokeWidth={2.2} />
     </Icon>
   );
 }
@@ -33,7 +34,7 @@ export function ChevronLeftIcon(props: IconProps) {
 export function ChevronRightIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="m9 5 7 7-7 7" />
+      <path d="M9.5 5l7 7-7 7" strokeWidth={2.2} />
     </Icon>
   );
 }
@@ -41,8 +42,8 @@ export function ChevronRightIcon(props: IconProps) {
 export function SoundOnIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="M4 9h4l5-4v14l-5-4H4z" />
-      <path d="M16.5 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10" />
+      <path d="M4 9.5v5h3.5l5 4v-13l-5 4H4z" />
+      <path d="M16 9a4.2 4.2 0 010 6M18.6 6.4a8 8 0 010 11.2" />
     </Icon>
   );
 }
@@ -50,8 +51,8 @@ export function SoundOnIcon(props: IconProps) {
 export function SoundOffIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="M4 9h4l5-4v14l-5-4H4z" />
-      <path d="m16 9.5 5 5m0-5-5 5" />
+      <path d="M4 9.5v5h3.5l5 4v-13l-5 4H4z" />
+      <path d="M16 9.5l5 5M21 9.5l-5 5" />
     </Icon>
   );
 }
@@ -59,8 +60,9 @@ export function SoundOffIcon(props: IconProps) {
 export function GearIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <circle cx="12" cy="12" r="3.2" />
-      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" />
+      <circle cx="12" cy="12" r="2.8" />
+      <circle cx="12" cy="12" r="6.6" />
+      <path d="M12 2.6v2.8M12 18.6v2.8M2.6 12h2.8M18.6 12h2.8M5.4 5.4l2 2M16.6 16.6l2 2M5.4 18.6l2-2M16.6 7.4l2-2" />
     </Icon>
   );
 }

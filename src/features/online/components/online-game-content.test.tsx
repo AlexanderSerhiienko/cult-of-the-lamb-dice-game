@@ -15,6 +15,7 @@ describe("OnlineGameContent", () => {
         mySeat={1}
         userId="u1"
         onSelectColumn={onSelectColumn}
+        mode={{ title: "Private room" }}
         interactionBlocked
       />,
       {
@@ -48,7 +49,12 @@ describe("OnlineGameContent", () => {
   it("allows selecting a valid column on your turn", async () => {
     const onSelectColumn = vi.fn();
     const { user } = renderWithProviders(
-      <OnlineGameContent mySeat={1} userId="u1" onSelectColumn={onSelectColumn} />,
+      <OnlineGameContent
+        mySeat={1}
+        userId="u1"
+        onSelectColumn={onSelectColumn}
+        mode={{ title: "Private room" }}
+      />,
       {
         storeOptions: {
           deps: {

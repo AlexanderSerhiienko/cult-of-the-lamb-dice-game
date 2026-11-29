@@ -24,35 +24,20 @@ describe("AppShell", () => {
     expect(screen.queryByRole("link", { name: "Main menu" })).not.toBeInTheDocument();
   });
 
-  it("renders game actions on game routes", () => {
-    renderWithProviders(
-      <AppShell>
-        <div>Game content</div>
-      </AppShell>,
-      {
-        pathname: "/game/local",
-      },
-    );
+  it.each(["/game/local", "/online/room/room-1/play", "/ranked/match/match-1"])(
+    "leaves the top bar to the game screen on %s",
+    (pathname) => {
+      renderWithProviders(
+        <AppShell>
+          <div>Game content</div>
+        </AppShell>,
+        { pathname },
+      );
 
-    expect(screen.queryByRole("link", { name: "Back" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "New game" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Reset" })).toBeDisabled();
-  });
-
-  it("renders online actions on online play routes", () => {
-    renderWithProviders(
-      <AppShell>
-        <div>Online content</div>
-      </AppShell>,
-      {
-        pathname: "/online/room/room-1/play",
-      },
-    );
-
-    expect(screen.getByRole("button", { name: "Leave match" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "New game" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Back" })).not.toBeInTheDocument();
-  });
+      expect(screen.getByText("Game content")).toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Knucklebones" })).not.toBeInTheDocument();
+    },
+  );
 
   it("does not render a back link on stateful lobby and ranked match routes", () => {
     const { unmount } = renderWithProviders(

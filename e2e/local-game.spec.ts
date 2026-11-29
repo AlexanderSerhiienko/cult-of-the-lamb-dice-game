@@ -4,9 +4,7 @@ test("local PvP flow starts and hands off the turn", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Local PvP" }).click();
 
-  await expect(page.getByRole("button", { name: "New game" })).toBeVisible();
-  await page.getByRole("button", { name: "New game" }).click();
-
+  // The match starts as soon as the game screen opens.
   const playerOneColumn = page.getByRole("button", { name: "Player 1 board column 1" });
   await expect(playerOneColumn).toBeEnabled();
   await playerOneColumn.click();

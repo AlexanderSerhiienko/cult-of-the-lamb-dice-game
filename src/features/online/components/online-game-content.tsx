@@ -1,12 +1,13 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { GAME_PHASE, PLAYER } from "@/features/game/core/types";
+import { useSession } from "next-auth/react";
+import { GAME_PHASE } from "@/features/game/core/types";
 import { getAvailableColumns } from "@/features/game/core/rules";
-import { BoardsStack } from "@/features/game/components/boards-stack";
 import { GameResultModal } from "@/features/game/components/game-result-modal";
-import { GameSideRail } from "@/features/game/components/game-side-rail";
+import { GameTable } from "@/features/game/components/table/game-table";
+import type { ModeView } from "@/features/game/components/table/mode-label";
 import { leaveRoom } from "@/features/online/api";
 import { useGameStore } from "@/features/game/store/use-game-store";
 
@@ -14,9 +15,17 @@ type OnlineGameContentProps = {
   mySeat: 1 | 2;
   userId: string;
   onSelectColumn: (column: 0 | 1 | 2) => void;
-  statusBanner?: ReactNode;
+  mode: ModeView;
+  /** Shown in the opponent's bar; "Opponent" when unknown. */
+  opponentName?: string;
+  /** Connection or timeout message; replaces the mode label while shown. */
+  banner?: ReactNode;
   interactionBlocked?: boolean;
+  /** Ranked turn clock. */
+  turnTimer?: { secondsLeft: number; totalSeconds: number } | null;
+  opponentOffline?: boolean;
   backToHref?: string;
+  /** Private rooms are left (and forfeited) on the way out; ranked matches are not. */
   leaveRoomOnExit?: boolean;
   resultDetails?: ReactNode;
 };
@@ -81,13 +90,18 @@ export function OnlineGameContent({
   mySeat,
   userId,
   onSelectColumn,
-  statusBanner,
+  mode,
+  opponentName = "Opponent",
+  banner,
   interactionBlocked = false,
+  turnTimer = null,
+  opponentOffline = false,
   backToHref = "/",
   leaveRoomOnExit = true,
   resultDetails,
 }: OnlineGameContentProps) {
   const router = useRouter();
+  const { data: session } = useSession();
   const phase = useGameStore((state) => state.phase);
   const seatScores = useGameStore((state) => state.seatScores);
   const seat1Board = useGameStore((state) => state.seat1Board);
@@ -97,8 +111,10 @@ export function OnlineGameContent({
   const interactionLocked = useGameStore((state) => state.interactionLocked);
   const turnUserId = useGameStore((state) => state.onlineTurnUserId);
   const onlineRoomId = useGameStore((state) => state.onlineRoomId);
+  const [isLeaving, setIsLeaving] = useState(false);
 
   const isMyTurn = turnUserId === userId && phase === GAME_PHASE.PLAYER_TURN;
+  const isOpponentTurn = !isMyTurn && phase === GAME_PHASE.PLAYER_TURN;
   const { myBoard, opponentBoard, myScore, opponentScore, winningToken } = getSeatPerspective({
     mySeat,
     seat1Board,
@@ -112,10 +128,10 @@ export function OnlineGameContent({
     currentRoll,
     myBoard,
   });
-  const showMyDie = isMyTurn;
-  const showOpponentDie = !isMyTurn && phase === GAME_PHASE.PLAYER_TURN;
+  const myName = session?.user?.name ?? "You";
 
-  async function handleBackToMenu() {
+  async function handleBack() {
+    setIsLeaving(true);
     if (leaveRoomOnExit && onlineRoomId) {
       await leaveRoom(onlineRoomId).catch(() => undefined);
     }
@@ -123,56 +139,65 @@ export function OnlineGameContent({
   }
 
   return (
-    <section className="relative h-[calc(100vh-7.5rem)]">
-      {statusBanner ? (
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center px-4 pt-2">
-          {statusBanner}
-        </div>
-      ) : null}
-      <div className="grid h-full grid-cols-[220px_minmax(0,1fr)_220px] gap-5 lg:grid-cols-[260px_minmax(0,1fr)_260px]">
-        <GameSideRail
-          scoreLabel="Your score"
-          scoreValue={myScore}
-          scoreTone={PLAYER.PLAYER}
-          dieLabel="Your die"
-          dieValue={showMyDie ? currentRoll : null}
-          isActiveTurn={isMyTurn}
-        />
-
-        <BoardsStack
-          upperBoard={opponentBoard}
-          lowerBoard={myBoard}
-          phase={phase}
-          upperBoardTitle="Opponent board"
-          lowerBoardTitle="Your board"
-          upperAvailableColumns={[]}
-          lowerAvailableColumns={[...availableColumns]}
-          onSelectColumn={onSelectColumn}
-          upperBoardSelectable={false}
-        />
-
-        <GameSideRail
-          scoreLabel="Opponent score"
-          scoreValue={opponentScore}
-          scoreTone={PLAYER.BOT}
-          dieLabel="Opponent die"
-          dieValue={showOpponentDie ? currentRoll : null}
-          isActiveTurn={showOpponentDie}
-        />
-      </div>
-
+    <GameTable
+      mode={mode}
+      banner={banner}
+      opponent={{
+        name: opponentName,
+        detail: opponentOffline ? "Disconnected" : undefined,
+        highlighted: false,
+        chip: opponentOffline ? "Offline" : undefined,
+        total: opponentScore,
+        board: opponentBoard,
+        boardTitle: "Opponent board",
+      }}
+      me={{
+        name: myName,
+        detail: "You",
+        highlighted: true,
+        chip: isMyTurn ? "Your turn" : undefined,
+        total: myScore,
+        board: myBoard,
+        boardTitle: "Your board",
+      }}
+      tray={{
+        die: isMyTurn || isOpponentTurn ? currentRoll : null,
+        rolledByOpponent: isOpponentTurn,
+        caption: isMyTurn ? "You rolled" : "Opponent rolled",
+        hint: isMyTurn ? "Choose a column" : `Waiting for ${opponentName}...`,
+        timer: turnTimer,
+      }}
+      turnLine={
+        isMyTurn ? { text: "Your turn", isMine: true } : { text: "Opponent's turn", isMine: false }
+      }
+      placement={
+        isMyTurn && currentRoll !== null && availableColumns.length > 0
+          ? {
+              seat: "me",
+              die: currentRoll,
+              columns: [...availableColumns],
+              onSelect: onSelectColumn,
+            }
+          : null
+      }
+      back={{
+        label: leaveRoomOnExit ? "Leave match" : "Menu",
+        onClick: handleBack,
+        disabled: isLeaving,
+      }}
+    >
       {phase === GAME_PHASE.FINISHED && winner ? (
         <GameResultModal
           isOpen
           resultText={getOnlineResultText({ winner, winningToken })}
           playerScore={myScore}
           botScore={opponentScore}
-          onRematch={handleBackToMenu}
+          onRematch={handleBack}
           onClose={() => undefined}
           actionLabel="Back to menu"
           details={resultDetails}
         />
       ) : null}
-    </section>
+    </GameTable>
   );
 }

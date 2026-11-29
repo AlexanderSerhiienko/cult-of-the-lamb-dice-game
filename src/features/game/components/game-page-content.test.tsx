@@ -28,11 +28,10 @@ describe("GamePageContent", () => {
       },
     );
 
-    expect(screen.getByRole("link", { name: "Main menu" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Menu" })).toHaveAttribute("href", "/");
 
-    await user.click(screen.getByRole("button", { name: "New game" }));
-
-    expect(store.getState().currentRoll).toBe(6);
+    // Entering the game screen starts the match.
+    await waitFor(() => expect(store.getState().currentRoll).toBe(6));
     await user.click(screen.getByRole("button", { name: "Player 1 board column 1" }));
     expect(store.getState().seat1Board[0]).toEqual([6]);
     expect(store.getState().phase).toBe(GAME_PHASE.BOT_TURN);
@@ -44,7 +43,7 @@ describe("GamePageContent", () => {
     expect(store.getState().currentRoll).toBe(5);
   });
 
-  it("resets the game through header action", async () => {
+  it("resets the game when leaving the game screen", async () => {
     const { user, store } = renderWithProviders(
       <AppShell>
         <GameModePage mode={GAME_MODE.LOCAL_PVP} />
@@ -63,13 +62,11 @@ describe("GamePageContent", () => {
       },
     );
 
-    await user.click(screen.getByRole("button", { name: "New game" }));
+    await waitFor(() => expect(store.getState().status).toBe(GAME_STATUS.IN_PROGRESS));
     await user.click(screen.getByRole("button", { name: "Player 1 board column 1" }));
-    await user.click(screen.getByRole("button", { name: "Reset" }));
+    expect(store.getState().seat1Board[0]).toEqual([4]);
 
-    expect(store.getState().status).toBe(GAME_STATUS.IDLE);
-    expect(store.getState().seat1Board).toEqual([[], [], []]);
-    expect(store.getState().seat2Board).toEqual([[], [], []]);
+    expect(screen.getByRole("link", { name: "Menu" })).toHaveAttribute("href", "/");
   });
 
   it("shows the result modal when a finishing move is made", async () => {
@@ -126,7 +123,7 @@ describe("GamePageContent", () => {
       },
     );
 
-    await user.click(screen.getByRole("button", { name: "New game" }));
+    await waitFor(() => expect(store.getState().currentRoll).toBe(6));
     await user.click(screen.getByRole("button", { name: "Player board column 1" }));
 
     expect(store.getState().phase).toBe(GAME_PHASE.BOT_TURN);

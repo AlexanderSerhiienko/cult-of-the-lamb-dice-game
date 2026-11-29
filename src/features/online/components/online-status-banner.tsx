@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Banner } from "@/components/ui/banner";
 import { ONLINE_UI_STATUS, type OnlineUiStatus } from "@/features/online/types";
 
 type OnlineStatusBannerProps = {
@@ -9,29 +10,8 @@ type OnlineStatusBannerProps = {
   error: string | null;
 };
 
-const BANNER_TONE_CLASS = {
-  neutral: "border-sky-500/50 bg-sky-500/10 text-sky-200",
-  amber: "border-amber-500/50 bg-amber-500/10 text-amber-200",
-  rose: "border-rose-500/50 bg-rose-500/10 text-rose-200",
-  emerald: "border-emerald-500/50 bg-emerald-500/10 text-emerald-200",
-} as const;
-
-function getBannerTone(status: OnlineUiStatus): keyof typeof BANNER_TONE_CLASS {
-  switch (status) {
-    case ONLINE_UI_STATUS.OPPONENT_LEFT:
-      return "emerald";
-    case ONLINE_UI_STATUS.OPPONENT_DISCONNECTED:
-    case ONLINE_UI_STATUS.RECONNECTING:
-      return "amber";
-    case ONLINE_UI_STATUS.SYNC_ERROR:
-    case ONLINE_UI_STATUS.SERVICE_UNAVAILABLE:
-      return "rose";
-    default:
-      return "neutral";
-  }
-}
-
-function getBannerMessage(params: OnlineStatusBannerProps): ReactNode | null {
+/** The connection message for a status, or null when everything is fine. */
+export function getOnlineStatusMessage(params: OnlineStatusBannerProps): ReactNode | null {
   const { status, error, opponentDisconnectSecondsLeft } = params;
 
   switch (status) {
@@ -58,25 +38,15 @@ function getBannerMessage(params: OnlineStatusBannerProps): ReactNode | null {
   }
 }
 
-function Banner(props: { tone: "neutral" | "amber" | "rose" | "emerald"; children: ReactNode }) {
-  return (
-    <div
-      className={`w-full max-w-2xl rounded-md border px-3 py-2 text-sm shadow-lg shadow-slate-950/40 ${BANNER_TONE_CLASS[props.tone]}`}
-    >
-      {props.children}
-    </div>
-  );
-}
-
 export function OnlineStatusBanner({
   status,
   opponentDisconnectSecondsLeft,
   error,
 }: OnlineStatusBannerProps) {
-  const message = getBannerMessage({ status, opponentDisconnectSecondsLeft, error });
+  const message = getOnlineStatusMessage({ status, opponentDisconnectSecondsLeft, error });
   if (!message) {
     return null;
   }
 
-  return <Banner tone={getBannerTone(status)}>{message}</Banner>;
+  return <Banner>{message}</Banner>;
 }

@@ -31,7 +31,8 @@ screenshots, `theme.css`, and a README with the rules). Build from it; do not in
 
 - **Desktop is decorated, phone is calm.** Desktop gets the double page frame, hatched offset shadows,
   dashed slots, sunburst and tree. Phone gets one thin outline per block and nothing else.
-  One breakpoint separates them.
+  One breakpoint (`md`) separates them. The game screen alone also switches layout at `lg`, where the
+  two boards fit side by side with the die tray between them (`.game-table` in `globals.css`).
 - **Fonts.** Pirata One for big names and numbers (screen titles, player names, totals, scores, rank names);
   IM Fell English for everything else, including buttons on the phone.
 - **Red is the only colour** and always means "act here / this is happening": primary button, drop target,
