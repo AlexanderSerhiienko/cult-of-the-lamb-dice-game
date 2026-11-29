@@ -9,7 +9,7 @@ const CELL_INDEXES = Array.from({ length: ROOM_CODE_LENGTH }, (_, index) => inde
 /* Cells share the row and stop growing at 46px (phone) / 54px (desktop). */
 const ROW_CLASS = "flex w-full max-w-[306px] gap-1.5 md:max-w-[364px] md:gap-2";
 const CELL_CLASS =
-  "grid h-14 min-w-0 flex-1 place-items-center bg-soot font-disp text-[34px] leading-none md:h-[66px] md:text-[40px]";
+  "grid h-14 min-w-0 flex-1 place-items-center bg-soot font-code text-[30px] leading-none font-bold md:h-[66px] md:text-[36px]";
 const IDLE_CELL_CLASS = "border-[1.5px] border-bone md:border-2";
 /* The next cell to fill, or the last one once the code is complete: where typing goes. */
 const CURSOR_CELL_CLASS = "border-2 border-red md:border-[3px]";

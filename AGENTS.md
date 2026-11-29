@@ -34,7 +34,8 @@ screenshots, `theme.css`, and a README with the rules). Build from it; do not in
   One breakpoint (`md`) separates them. The game screen alone also switches layout at `lg`, where the
   two boards fit side by side with the die tray between them (`.game-table` in `globals.css`).
 - **Fonts.** Pirata One for big names and numbers (screen titles, player names, totals, scores, rank names);
-  IM Fell English for everything else, including buttons on the phone.
+  IM Fell English for everything else, including buttons on the phone. Room codes use Courier Prime
+  (`font-code`): codes must be read and typed character by character, and the blackletter is ambiguous.
   **No italic anywhere.** The mockups set hints and descriptions in IM Fell italic, but it is hard to read on
   screen, so all text stays upright; quiet text is told apart by colour (`text-bone-2`) and size only.
   Do not use `<i>` or `<em>` for text (browsers slant them); use `<span>`.

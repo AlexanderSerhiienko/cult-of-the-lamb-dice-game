@@ -33,6 +33,8 @@
 
   --font-disp: var(--font-pirata-one), serif;
   --font-body: var(--font-im-fell), serif;
+  /* Room codes: every character must be unambiguous, which the blackletter is not. */
+  --font-code: var(--font-courier-prime), monospace;
 
   --shadow-offset: 5px 5px 0 rgb(236 227 204 / 0.7);
   --shadow-offset-sm: 3px 3px 0 rgb(236 227 204 / 0.55);
