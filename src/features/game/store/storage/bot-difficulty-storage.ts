@@ -8,7 +8,8 @@ function isBotDifficulty(value: string): value is BotDifficulty {
   return (
     value === BOT_DIFFICULTY.EASY ||
     value === BOT_DIFFICULTY.MEDIUM ||
-    value === BOT_DIFFICULTY.HARD
+    value === BOT_DIFFICULTY.HARD ||
+    value === BOT_DIFFICULTY.EXPERT
   );
 }
 

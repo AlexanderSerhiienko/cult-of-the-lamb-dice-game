@@ -8,7 +8,7 @@ import { HomeHero } from "@/features/home/components/home-hero";
 import { MenuEntry } from "@/features/home/components/menu-entry";
 
 const MENU_ENTRIES = [
-  { title: "Play vs Bot", description: "Easy, Medium or Hard.", href: "/bot" },
+  { title: "Play vs Bot", description: "From Easy to Expert.", href: "/bot" },
   { title: "Local PvP", description: "Two players on one device.", href: "/game/local" },
   {
     title: "Private PvP",

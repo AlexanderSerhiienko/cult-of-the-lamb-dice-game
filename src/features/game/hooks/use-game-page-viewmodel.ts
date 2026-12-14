@@ -15,6 +15,7 @@ export const DIFFICULTY_LABEL: Record<BotDifficulty, string> = {
   easy: "Easy",
   medium: "Medium",
   hard: "Hard",
+  expert: "Expert",
 };
 
 function toOutcome(winner: GameWinner | null): MatchOutcome | null {

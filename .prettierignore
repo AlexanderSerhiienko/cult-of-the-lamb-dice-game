@@ -5,3 +5,5 @@ build
 package-lock.json
 # Static design mockups are kept byte-for-byte as approved
 docs/design
+# Trained network weights and the reference decisions used to check the port: generated data
+src/features/game/core/expert/*.json
