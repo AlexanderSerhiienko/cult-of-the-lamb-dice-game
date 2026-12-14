@@ -1,3 +1,4 @@
+import { chooseExpertColumn } from "./expert/expert-search";
 import { applyMove, getAvailableColumns, scoreBoard } from "./rules";
 import { BOT_DIFFICULTY } from "./types";
 import type { Board, BotDifficulty, ColumnIndex, DieValue } from "./types";
@@ -36,6 +37,10 @@ export function chooseBotColumn({
 
   if (availableColumns.length === 0) {
     throw new Error("Bot has no available columns");
+  }
+
+  if (difficulty === BOT_DIFFICULTY.EXPERT) {
+    return chooseExpertColumn({ botBoard, playerBoard, dieValue });
   }
 
   const evaluatedMoves = evaluateMoves({

@@ -28,6 +28,12 @@ const OPTIONS: Array<{
     value: BOT_DIFFICULTY.HARD,
     label: "Hard",
     description: "Weighs every column and rarely misses.",
+    face: 5,
+  },
+  {
+    value: BOT_DIFFICULTY.EXPERT,
+    label: "Expert",
+    description: "Reads the table two moves ahead. The sharpest of the bots.",
     face: 6,
   },
 ];
@@ -46,7 +52,7 @@ export default function BotDifficultyPage() {
         </Button>
       }
     >
-      <fieldset className="flex flex-col gap-3 md:flex-row md:gap-[34px]">
+      <fieldset className="flex flex-col gap-3 md:w-[560px] wide:w-auto wide:flex-row wide:gap-6">
         <legend className="sr-only">Bot difficulty</legend>
         {OPTIONS.map((option) => (
           <DifficultyOption

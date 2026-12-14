@@ -50,6 +50,7 @@ export const BOT_DIFFICULTY = {
   EASY: "easy",
   MEDIUM: "medium",
   HARD: "hard",
+  EXPERT: "expert",
 } as const;
 
 export type BotDifficulty = (typeof BOT_DIFFICULTY)[keyof typeof BOT_DIFFICULTY];
