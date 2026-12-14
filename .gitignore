@@ -47,3 +47,6 @@ next-env.d.ts
 
 # keep the template so `cp .env.example .env` works after cloning
 !.env.example
+
+# Weights, fixtures and logs written by scripts/expert-training
+.expert-training/

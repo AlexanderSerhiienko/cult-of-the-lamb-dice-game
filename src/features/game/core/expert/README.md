@@ -13,8 +13,8 @@ resulting positions with the network.
 ## How it was trained
 
 Self-play Q-learning with three rewards (winning the game, points gained, points the opponent loses),
-then three rounds of distilling the 2-ply search back into the network. The training code lives outside
-this repository (`knucklebones-lab`); it uses the rules and bots from this repo unchanged.
+then three rounds of distilling the 2-ply search back into the network. The training code is in
+`scripts/expert-training`; it uses the rules and bots from this repo unchanged.
 
 ## Measured strength
 
